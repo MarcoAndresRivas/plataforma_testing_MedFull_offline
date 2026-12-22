@@ -1,0 +1,42 @@
+﻿iteracion;caso;resultado;hallazgos;evidencias;nota
+IT-01;CP-001;Pasa;;../evidencias/EV-IT01-LOGIN-01_login_sin_conexion.png;Suite automática.
+IT-01;CP-002;Pasa;;../evidencias/EV-IT01-POLICLINICO-01_seleccion.png, ../evidencias/EV-IT01-ATENCIONES-01_lista_vacia.png;Suite automática.
+IT-01;CP-003;Falla;OFF-HAL-009;../evidencias/EV-IT01-LOGIN-02_clave_incorrecta_sin_mensaje.png;Suite automática.
+IT-01;CP-004;Falla;OFF-HAL-003, OFF-HAL-004, OFF-HAL-005;../evidencias/EV-IT01-SEGURIDAD-01_revision_inicio.txt;
+IT-01;CP-005;Falla;OFF-HAL-002;;
+IT-01;CP-006;Falla;OFF-HAL-001;;Sin la verificación de tipos, sí compila.
+IT-01;CP-007;Pasa;;../evidencias/EV-IT01-PACIENTES-01_pacientes_sincronizados.png, ../evidencias/EV-IT01-PACIENTES-02_editar.png;
+IT-01;CP-008;Pasa;;../evidencias/EV-IT01-ATENCION-01_rut_invalido.png;
+IT-01;CP-009;Falla;OFF-HAL-007;../evidencias/EV-IT01-SYNC-02_paciente_offline_no_aparece.png;
+IT-01;CP-010;Pasa con observaciones;OFF-HAL-008, OFF-HAL-010;../evidencias/EV-IT01-ATENCION-03_formulario_con_jornada.png, ../evidencias/EV-IT01-ATENCION-04_ficha_jornada_sin_datos.png;
+IT-01;CP-011;Pasa;;../evidencias/EV-IT01-OFFLINE-01_ficha_creada_sin_conexion.png, ../evidencias/EV-IT01-OFFLINE-02_lista_sin_conexion.png;
+IT-01;CP-012;Falla;OFF-HAL-016, OFF-HAL-017;../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png;Sin medio de prueba ni fecha de ingreso, los tres se crean.
+IT-01;CP-013;Pasa;;../evidencias/EV-IT01-SAP-01_laboral_cerrada.png, ../evidencias/EV-IT01-SAP-02_comun_cerrada.png, ../evidencias/EV-IT01-SAP-03_extra_ley_cerrada.png;
+IT-01;CP-014;Pasa;;../evidencias/EV-IT01-PRESTACION-01_signos_vitales_cerrada.png;
+IT-01;CP-015;Falla;OFF-HAL-015;../evidencias/EV-IT01-HIPOBARIA-01_error_con_datos_validos.png;
+IT-01;CP-016;Bloqueado;OFF-HAL-015;;No se puede crear la prestación.
+IT-01;CP-017;Pasa con observaciones;OFF-HAL-034;../evidencias/EV-IT01-PDF-01_ficha_con_signos_vitales.png;
+IT-01;CP-018;Falla;OFF-HAL-012, OFF-HAL-013;../evidencias/EV-IT01-CIERRE-01_medico_no_puede_descargar_documentos.png, ../evidencias/EV-IT01-CIERRE-02_admin_no_puede_descargar_documentos.png, ../evidencias/EV-IT01-CIERRE-03_estado6_forzado_no_cierra.png;TENS, presencial, teléfono y video.
+IT-01;CP-019;Falla;OFF-HAL-014;../evidencias/EV-IT01-SPA-01_sin_boton_de_cierre.png;Médico y paramédico.
+IT-01;CP-020;Falla;OFF-HAL-024;;
+IT-01;CP-021;Falla;OFF-HAL-023, OFF-HAL-025;../evidencias/EV-IT01-TORRE-01_modulo_completo.png, ../evidencias/EV-IT01-TORRE-02_vacio_al_reabrir.png;
+IT-01;CP-022;Falla;OFF-HAL-018, OFF-HAL-021, OFF-HAL-022;../evidencias/EV-IT01-ARCHIVO-01_archivo_en_ficha_de_otro_paciente.png, ../evidencias/EV-IT01-ARCHIVO-02_diat_adjunta_envio_deshabilitado.png;
+IT-01;CP-023;Falla;OFF-HAL-026, OFF-HAL-027, OFF-HAL-030;../evidencias/EV-IT01-PDF-01_ficha_con_signos_vitales.png, ../evidencias/EV-IT01-PDF-02_riac_sin_signos_vitales.pdf, ../evidencias/EV-IT01-PDF-02_riac_sin_signos_vitales.png, ../evidencias/EV-IT01-PDF-04_riac_texto_alterado.pdf, ../evidencias/EV-IT01-PDF-04_riac_texto_alterado.png;
+IT-01;CP-024;Falla;OFF-HAL-028, OFF-HAL-029;../evidencias/EV-IT01-PDF-03_diat_datos_faltantes.pdf, ../evidencias/EV-IT01-PDF-03_diat_datos_faltantes.png;
+IT-01;CP-025;Pasa con observaciones;;;Se generan. Falta revisar el contenido de la declaración de trayecto y del certificado para independientes.
+IT-01;CP-026;No ejecutado;;;No aparecieron en los flujos recorridos.
+IT-01;CP-027;Falla;OFF-HAL-031;../evidencias/EV-IT01-ADMIN-01_confirmar_eliminar.png, ../evidencias/EV-IT01-ADMIN-02_tras_eliminar_sin_aviso.png;
+IT-01;CP-028;Parcial;OFF-HAL-036;;Falta la regla esperada.
+IT-01;CP-029;Falla;OFF-HAL-035;../evidencias/EV-IT01-ROL-01_rol11_sin_menu.png;Con el rol 10 funciona.
+IT-01;CP-030;Falla;OFF-HAL-032;../evidencias/EV-IT01-TERRENO-01_ficha_variante.png, ../evidencias/EV-IT01-NUTRICIONAL-01_ficha_variante.png;Solo se crean en la copia de prueba.
+IT-01;CP-031;Falla;OFF-HAL-006, OFF-HAL-011;../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png;
+IT-01;CP-032;Falla;OFF-HAL-019;../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png;Servidor simulado.
+IT-01;CP-033;Falla;OFF-HAL-020;;Servidor simulado.
+IT-01;CP-034;Pasa;;;Servidor simulado.
+IT-01;CP-035;Falla;OFF-HAL-033;../evidencias/EV-IT01-ARCHIVO-02_diat_adjunta_envio_deshabilitado.png;
+IT-01;CP-036;Parcial;OFF-HAL-037;../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png;Falta conocer el formato real.
+IT-01;CP-037;No ejecutado;;;
+IT-01;CP-038;No ejecutado;;;
+IT-01;CP-039;Bloqueado;OFF-HAL-011;;Falta la dirección del servidor.
+IT-01;CP-040;No ejecutado;;;El equipo todavía no entrega el instalador.
+IT-01;CP-041;No ejecutado;;;Riesgos vistos en el código: requiere .NET 6, la ruta va sin comillas y el comando admite 8.191 caracteres.

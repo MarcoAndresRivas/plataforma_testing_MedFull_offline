@@ -1,0 +1,13 @@
+#!/bin/sh
+# Detiene el commit si lo que se va a subir tiene secretos o datos personales.
+# Se activa una vez por clon:  git config core.hooksPath .githooks
+# En Windows, «python3» puede ser el acceso directo de Microsoft Store: se usa el primer intérprete que de verdad funcione.
+PY=""
+for c in python python3 py; do
+  if "$c" -c "import sys" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "pre-commit: no se encontró Python; no se revisaron secretos." >&2
+  exit 0
+fi
+exec "$PY" herramientas/revisar_secretos.py --staged

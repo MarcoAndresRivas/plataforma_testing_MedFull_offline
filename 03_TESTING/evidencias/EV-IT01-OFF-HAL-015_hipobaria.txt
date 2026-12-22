@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-015_hipobaria
+No se puede crear una prestación de Hipobaria
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+Con datos válidos muestra «Ocurrió un error». La app envía HypobaricEntranceOxygenSaturation como número y la base exige texto.
+
+Por qué importa
+Esta prestación no se puede registrar de ninguna forma.
+
+Quién corrige
+Interfaz y Base de datos local
+
+Qué hacer
+Enviar la saturación como texto o cambiar el tipo en el esquema.
+
+Criterio de cierre
+La prestación se crea y permite los controles de 24 y 48 horas.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-HIPOBARIA-01_error_con_datos_validos.png

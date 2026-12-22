@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-012_cierre_sin_sap
+En policlínicos sin SAP la atención clínica no se puede cerrar
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, IMPACTO POR CONFIRMAR
+
+Qué se observó
+La atención queda «Guardada» con «Descargar documentos» deshabilitado para médico, paramédico y administrador; a torre no le aparece el botón. Probado con derivación TENS, presencial, teléfono y video.
+
+Por qué importa
+Sin este paso no se descargan ni envían los documentos y la atención queda abierta. El código lo bloquea para todos; falta saber si es intencional.
+
+Quién corrige
+Interfaz
+
+Qué hacer
+Confirmar si es intencional sin conexión. Si no lo es, habilitar el botón en attention-buttons.vue.
+
+Criterio de cierre
+La atención pasa de «Guardada» a «Cerrada».
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-CIERRE-01_medico_no_puede_descargar_documentos.png, EV-IT01-CIERRE-02_admin_no_puede_descargar_documentos.png

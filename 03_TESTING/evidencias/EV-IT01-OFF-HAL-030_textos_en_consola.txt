@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-030_textos_en_consola
+Los textos clínicos pasan sin protección por la consola del sistema
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, IMPACTO POR CONFIRMAR
+
+Qué se observó
+Al generar un PDF, el texto se agrega a un comando. Un motivo con $HOME salió en el RIAC reemplazado por una ruta del equipo. Para llegar aquí se forzó el estado de la atención en la base local.
+
+Por qué importa
+Altera lo que se escribió y podría permitir ejecutar comandos en el equipo. Se comprobó el reemplazo en Linux; no se intentó ejecutar comandos y falta probar Windows.
+
+Quién corrige
+Proceso principal (Electron)
+
+Qué hacer
+Usar execFile o spawn y enviar los datos por la entrada estándar, no en el comando (src/reports/Report.ts).
+
+Criterio de cierre
+Un texto con $HOME, %PATH%, comillas y & sale igual en el PDF.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-PDF-04_riac_texto_alterado.pdf, EV-IT01-PDF-04_riac_texto_alterado.png

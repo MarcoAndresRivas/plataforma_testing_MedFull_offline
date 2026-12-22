@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-026_riac_laboral
+El RIAC no se genera en eventos laborales
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+No se descarga ni avisa. Con horas de entrada y salida, PascalCase.ts convierte las fechas dentro de listas en objetos vacíos y el generador responde Invalid JSON Input. Para llegar aquí se forzó el estado de la atención en la base local.
+
+Por qué importa
+El registro principal de la atención no se puede obtener en trabajo, trayecto ni enfermedad profesional.
+
+Quién corrige
+Reportes
+
+Qué hacer
+En src/reports/utils/PascalCase.ts, conservar las fechas y los textos dentro de listas. Avisar si el informe falla.
+
+Criterio de cierre
+El RIAC de un evento laboral se descarga e incluye la jornada.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: no tiene; se comprobó en la base local y en los registros de la app

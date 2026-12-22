@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-021_archivo_otro_paciente
+Un archivo adjunto a un paciente aparece en la ficha de otro
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+El archivo subido en la ficha de Paciente Tres apareció en la de Paciente Dos y habilitó su envío. Para llegar aquí se forzó el estado de la atención en la base local.
+
+Por qué importa
+Mezcla documentos clínicos de dos personas y expone datos de salud.
+
+Quién corrige
+Interfaz
+
+Qué hacer
+Limpiar la lista de archivos al cambiar de atención.
+
+Criterio de cierre
+Al abrir otra ficha, la lista de archivos está vacía.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-ARCHIVO-01_archivo_en_ficha_de_otro_paciente.png

@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-016_medio_de_prueba
+Un accidente con «Medio de Prueba» elegido no se crea
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+En accidentes de trabajo y de trayecto muestra «Ocurrió un error». El adaptador de la base falla al insertar esa relación (raw method is only for statements that return data). Sin medio de prueba, sí se crea.
+
+Por qué importa
+Obliga a omitir un dato de la denuncia, y el mensaje no dice cuál campo falla.
+
+Quién corrige
+Base de datos local
+
+Qué hacer
+En src/database/adapter.ts, usar run() cuando la instrucción no devuelve filas.
+
+Criterio de cierre
+Un accidente con medio de prueba se crea y conserva el dato.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, EV-IT01-LABORAL-02_error_al_crear.png

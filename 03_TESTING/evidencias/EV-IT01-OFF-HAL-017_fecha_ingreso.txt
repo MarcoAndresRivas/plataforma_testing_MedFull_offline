@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-017_fecha_ingreso
+Un evento laboral con «Fecha ingreso trabajo» no se crea
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+El campo entrega la fecha sin hora y la base la rechaza (Expected ISO-8601 DateTime). Visto en enfermedad profesional; los tres tipos usan el mismo campo. Con el campo vacío, sí se crea.
+
+Por qué importa
+Obliga a omitir un dato que aparece en la DIAT y la DIEP, y el mensaje no dice cuál campo falla.
+
+Quién corrige
+Interfaz
+
+Qué hacer
+Convertir JobStartDate a fecha completa antes de enviarla (create.vue).
+
+Criterio de cierre
+El evento con fecha de ingreso se crea y la conserva.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: no tiene; se comprobó en la base local y en los registros de la app

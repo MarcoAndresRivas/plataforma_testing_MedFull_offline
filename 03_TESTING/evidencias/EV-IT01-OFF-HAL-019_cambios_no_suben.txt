@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-019_cambios_no_suben
+Lo que se completa después de la primera subida no llega al servidor
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, IMPACTO POR CONFIRMAR
+
+Qué se observó
+La atención sube vacía a los segundos de crearla. Luego se completó y en 26 segundos no hubo otra subida: el servidor quedó «en proceso», sin motivo, examen ni signos. Probado en la copia con las subidas encendidas, contra un servidor simulado.
+
+Por qué importa
+La información clínica quedaría solo en el equipo, aunque la app diga que sincronizó. Falta comprobarlo con el servidor real.
+
+Quién corrige
+Sincronización
+
+Qué hacer
+Marcar los cambios locales como pendientes y volver a subirlos, o subir solo al cerrar.
+
+Criterio de cierre
+El servidor recibe los mismos datos que muestra el equipo.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-SYNC-03_atencion_subida_variante.png

@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-027_riac_signos
+El RIAC sale sin los signos vitales guardados
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+La base tenía los 11 valores y el PDF los muestra en blanco. La consulta no trae el nombre de cada signo, y la app y el generador usan nombres distintos. Para llegar aquí se forzó el estado de la atención en la base local.
+
+Por qué importa
+El documento clínico queda incompleto y nadie lo advierte.
+
+Quién corrige
+Base de datos local y Reportes
+
+Qué hacer
+Incluir VitalSign en getByIdDetail y enviar las claves que espera RiacCSVData (Hour, PA, FC…).
+
+Criterio de cierre
+El PDF muestra los mismos valores que la ficha.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-PDF-01_ficha_con_signos_vitales.png, EV-IT01-PDF-02_riac_sin_signos_vitales.pdf, EV-IT01-PDF-02_riac_sin_signos_vitales.png

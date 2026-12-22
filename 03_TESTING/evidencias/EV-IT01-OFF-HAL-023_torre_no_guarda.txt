@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-023_torre_no_guarda
+El módulo de Torre de Control dice «guardado», pero no guarda nada
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+Se completaron los cuatro campos, apareció «Módulo Torre de control guardado» y al reabrir estaban vacíos; en la base tampoco quedaron.
+
+Por qué importa
+Se pierde lo que registra la torre y el aviso dice lo contrario.
+
+Quién corrige
+Interfaz y Base de datos local
+
+Qué hacer
+Incluir los campos del módulo en el guardado y avisar solo si se guardó.
+
+Criterio de cierre
+Los datos siguen al reabrir la ficha.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-TORRE-01_modulo_completo.png, EV-IT01-TORRE-02_vacio_al_reabrir.png

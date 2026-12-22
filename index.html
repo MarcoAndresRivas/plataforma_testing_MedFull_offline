@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Plataforma de Testing - MedFull Offline · Panel v3</title><link rel="stylesheet" href="css/panel.css"></head>
+<body>
+<div class="app">
+<header class="top-bar">
+<div class="header-left"><div class="logo-box">MF</div><div class="brand"><h1>Plataforma de Testing - MedFull Offline</h1><p>Panel v3 · Todas las iteraciones (<span data-stat="it.rango"></span>) · ISO/IEC/IEEE 29119-3</p></div></div>
+<div class="header-actions"><button type="button" class="chip" onclick="goto('suites')" title="Ver todos los casos"><span data-stat="casos.total"></span> casos</button><button type="button" class="chip" onclick="goto('categories')" title="Hallazgos abiertos o por confirmar (excluye corregidos y descartados)"><span data-stat="hal.activos"></span> hallazgos activos</button><button type="button" class="chip chip-alerta" id="chip-criticos" onclick="irAAlertas()" title="Ver los hallazgos que requieren atención"><span data-stat="hal.graves.texto"></span></button><a class="chip" href="manual.html" title="Cómo usar la plataforma">Manual</a><a class="chip" href="registrador.html" title="Registrar una ronda de pruebas">Registrador</a></div>
+</header>
+<div class="app-body">
+<aside class="sidebar">
+<nav class="nav" aria-label="Secciones">
+<div class="nav-group">
+<button type="button" class="nav-item nav-principal active" data-sec="categories" onclick="goto('categories')"><span class="label">Hallazgos</span><span class="nav-count" data-stat="hal.activos"></span></button>
+</div>
+<div class="nav-group">
+<button type="button" class="nav-item" data-sec="overview" onclick="goto('overview')"><span class="label">Resumen</span></button>
+<button type="button" class="nav-item" data-sec="suites" onclick="goto('suites')"><span class="label">Casos</span></button>
+<button type="button" class="nav-item" data-sec="timeline" onclick="goto('timeline')"><span class="label">Cronología</span></button>
+<button type="button" class="nav-item" data-sec="behaviors" onclick="goto('behaviors')"><span class="label">Comportamientos</span></button>
+<button type="button" class="nav-item" data-sec="evidencias" onclick="goto('evidencias')"><span class="label">Evidencias</span></button>
+<button type="button" class="nav-item" data-sec="graphs" onclick="goto('graphs')"><span class="label">Gráficos</span></button>
+</div>
+<div class="nav-group">
+<button type="button" class="nav-item" data-sec="executors" onclick="goto('executors')"><span class="label">Ejecutores</span></button>
+<button type="button" class="nav-item" data-sec="environment" onclick="goto('environment')"><span class="label">Entorno</span></button>
+</div>
+<div class="nav-group">
+<button type="button" class="nav-item" data-sec="informe-final" onclick="goto('informe-final')"><span class="label">Informe Final</span></button>
+</div>
+</nav>
+</aside>
+<main class="main"><div class="page-wrap">
+<section id="sec-overview" class="page-section">
+<div class="page-header"><h2 class="page-title">Resumen</h2><div class="page-sub">Estado general de todas las iteraciones de testing de MedFull Offline (<span data-stat="it.rango"></span>)</div></div>
+<div id="r-alertas-resumen"></div>
+<div class="stats-grid">
+<div class="stat-card info"><div class="stat-value"><span data-stat="casos.total"></span></div><div class="stat-label">Casos de prueba</div><div class="stat-sub"><span data-stat="casos.rango">CP-001</span> · <span data-stat="it.total">1</span> iteraciones</div></div>
+<div class="stat-card succ"><div class="stat-value"><span data-stat="ejec.res.Pasa">14</span></div><div class="stat-label">Pasan</div><div class="stat-sub">de <span data-stat="ejec.total">17</span> ejecuciones</div></div>
+<div class="stat-card warn"><div class="stat-value"><span data-stat="ejec.res.Pasa con observaciones">2</span></div><div class="stat-label">Pasan con observaciones</div><div class="stat-sub">requieren revisión</div></div>
+<div class="stat-card warn"><div class="stat-value"><span data-stat="ejec.res.Parcial">0</span></div><div class="stat-label">Parciales</div><div class="stat-sub">ejecuciones parciales</div></div>
+<div class="stat-card danger"><div class="stat-value"><span data-stat="ejec.res.Falla">1</span></div><div class="stat-label">Fallas</div><div class="stat-sub">bloquean liberación</div></div>
+<div class="stat-card danger"><div class="stat-value"><span data-stat="hal.activos">5</span></div><div class="stat-label">Hallazgos activos</div><div class="stat-sub">de <span data-stat="hal.total">5</span> registrados (<span data-stat="hal.inactivos">0</span> corregidos o descartados) · <span data-stat="hal.sev.Crítica">0</span> críticas · <span data-stat="hal.sev.Normal">1</span> normales · <span data-stat="hal.sev.Menor">1</span> menores · <span data-stat="hal.sev.Trivial">0</span> triviales</div></div>
+</div>
+<div class="panel-grid">
+<div class="panel"><h3>🚦 Semáforo por módulo</h3><table class="data"><thead><tr><th style="width:30%">Módulo</th><th style="width:25%">Casos</th><th style="width:45%">Hallazgos</th></tr></thead><tbody id="r-semaforo"></tbody></table></div>
+<div class="panel"><h3>🐛 Hallazgos por severidad</h3><table class="data"><thead><tr><th style="width:20%">Severidad</th><th style="width:15%">Cantidad</th><th style="width:65%">Rango de IDs</th></tr></thead><tbody id="r-severidad-overview"></tbody></table></div>
+</div>
+<div class="chart-wrap"><h3>📊 Ejecuciones por iteración</h3><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;" id="r-iteraciones"></div><p style="font-size:12px; color:var(--text-muted); margin-top:12px;">Colores: verde=pasa · amarillo=observaciones/parcial · rojo=falla/bloqueado · gris=no ejecutado/fuera de alcance</p></div>
+</section>
+<section id="sec-graphs" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Gráficos</h2><div class="page-sub">Distribución de casos, hallazgos y tendencias por iteración</div></div>
+<div class="filters" style="margin-bottom: 24px; justify-content: flex-start;">
+<button class="btn-exportar-pdf" onclick="generarGraficos()" style="background:var(--primary); margin-right:12px;">🔄 Actualizar Gráficos</button>
+<span class="chip" style="background:#e5e7eb; color:#374151;">📊 Datos en tiempo real desde datos/</span>
+</div>
+<div class="charts-grid">
+<div class="chart-card"><div class="chart-header"><h3>📦 Casos por Módulo</h3><span class="chart-badge" id="badge-mod-total">0 casos</span></div><div class="chart-container"><svg id="svg-modulos" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+<div class="chart-card"><div class="chart-header"><h3>🐛 Hallazgos por Severidad</h3><span class="chart-badge" id="badge-hal-total">0 hallazgos</span></div><div class="chart-container"><svg id="svg-severidad" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+<div class="chart-card"><div class="chart-header"><h3>📈 Tendencia por Iteración</h3><span class="chart-badge" id="badge-it-total">0 iteraciones</span></div><div class="chart-container"><svg id="svg-iteraciones" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+</div>
+</section>
+<section id="sec-suites" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Casos</h2><div class="page-sub">Todos los <span data-stat="casos.total"></span> casos de prueba con su último resultado de ejecución y evidencias</div></div>
+<div class="filters">
+<label>Sistema</label><select id="filtro-sistema"><option>Todos</option></select>
+<label>Módulo</label><select id="filtro-modulo"><option>Todos</option></select>
+<label>Estado</label><select id="filtro-estado"><option>Todos</option><option>Pasa</option><option>Obs.</option><option>Parcial</option><option>Falla</option><option>No ejec.</option><option>Fuera</option><option>Bloq.</option></select>
+<label class="filter-text">Buscar caso, título o módulo</label><input type="search" id="filtro-buscar" placeholder="Buscar CP-xx, TC-xx, título..."><button class="btn-exportar-pdf" onclick="filtrarTabla('tabla-suites', document.querySelectorAll('#filtro-sistema, #filtro-modulo, #filtro-estado, #filtro-buscar'));">🔍 Aplicar filtros</button>
+</div>
+<div class="table-wrap"><table class="data" id="tabla-suites">
+<thead><tr><th style="width:10%">ID</th><th style="width:26%">Caso de prueba</th><th style="width:14%">Sistema</th><th style="width:14%">Módulo</th><th style="width:11%">Sección manual</th><th style="width:7%">Tipo</th><th style="width:11%">Resultado</th><th style="width:8%">ID anterior</th><th style="width:13%">Evidencias</th></tr></thead>
+<tbody id="r-suites"></tbody></table></div></section>
+<section id="sec-categories" class="page-section active">
+<div class="page-header"><h2 class="page-title">Hallazgos</h2><p class="page-sub"><span data-stat="hal.activos"></span> activos de <span data-stat="hal.total"></span> registrados · <button type="button" class="enlace-texto" onclick="verHallazgosCerrados()" title="Mostrar también los verificados, descartados y aceptados"><span data-stat="hal.inactivos"></span> corregidos o descartados</button> · <span data-stat="hal.sin_reprueba"></span> nunca reprobados · última iteración <span data-stat="it.ultima"></span></p></div>
+<div id="r-alertas"></div>
+<section class="hal-bloque" aria-labelledby="titulo-plan" id="r-para-revisar"></section>
+<section class="hal-bloque" aria-labelledby="titulo-dist">
+<h3 class="bloque-titulo" id="titulo-dist">Activos por severidad</h3>
+<div class="hal-dist" id="r-hal-dist"></div>
+</section>
+<section class="hal-bloque" aria-labelledby="titulo-lista" id="bloque-lista">
+<div class="lista-cab"><h3 class="bloque-titulo" id="titulo-lista">Todos los hallazgos</h3><span class="filter-count" id="hal-visibles" aria-live="polite"></span></div>
+<div class="hal-filtros" role="search">
+<label>Severidad<select id="filtro-hal-sev"><option>Todas</option></select></label>
+<label>Módulo<select id="filtro-hal-mod"><option>Todos</option></select></label>
+<label>Quién corrige<select id="filtro-hal-corrige"><option>Todos</option></select></label>
+<label>Verificación<select id="filtro-hal-verif"><option>Todas</option></select></label>
+<label>Subestado<select id="filtro-hal-sub"><option>Todos</option></select></label>
+<label>Estado<select id="filtro-hal-estado"><option>Todos</option></select></label>
+<label>Última reprueba<select id="filtro-hal-reprueba"><option>Todas</option></select></label>
+<label class="filtro-buscar">Buscar<input type="search" id="filtro-hal-buscar" placeholder="OFF-HAL-001, título, texto…"></label>
+<button type="button" class="btn-sec" onclick="limpiarFiltrosHallazgos()">Limpiar filtros</button>
+<button type="button" class="btn-sec" onclick="copiarEnlace(this)">Copiar enlace de esta vista</button>
+</div>
+<p class="hal-aviso-filtro" id="hal-aviso-filtro" hidden>Se muestran solo los hallazgos activos. Los verificados, descartados y aceptados no se borran: <button type="button" class="enlace-texto" onclick="verHallazgosCerrados()">ver todos (<span data-stat="hal.total"></span>)</button>.</p>
+<div class="hal-lista-cab" aria-hidden="true"><span>Severidad</span><span>ID</span><span>Hallazgo</span><span>Verificación</span><span>Última reprueba</span><span>Evid.</span></div>
+<div class="hal-lista" id="lista-hallazgos"></div>
+<p class="aviso-copia" id="aviso-copia" role="status" hidden></p>
+<p class="hal-vacio" id="hal-vacio" hidden>Ningún hallazgo coincide con estos filtros. Prueba con «Limpiar filtros».</p>
+</section>
+</section>
+<section id="sec-timeline" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Cronología</h2><div class="page-sub">Secuencia cronológica de las <span data-stat="it.total">1</span> iteraciones de testing</div></div>
+<div class="card" id="r-timeline"></div>
+</section>
+<section id="sec-behaviors" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Comportamientos</h2><div class="page-sub">Casos agrupados por módulo/feature del sistema</div></div>
+<div class="card" id="r-behaviors"></div>
+</section>
+<section id="sec-executors" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Ejecutores</h2><div class="page-sub">Quién ejecutó cada iteración y con qué cuenta</div></div>
+<div class="card"><table class="data"><thead><tr><th style="width:12%">Iteración</th><th style="width:15%">Fecha</th><th style="width:25%">Cuenta</th><th style="width:20%">Sistema</th><th style="width:18%">Versión</th><th style="width:10%">Modo</th></tr></thead><tbody id="r-executors"></tbody></table></div></section>
+<section id="sec-environment" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Entorno</h2><div class="page-sub">Configuración de cada entorno de pruebas por iteración</div></div>
+<div class="card"><table class="data"><thead><tr><th style="width:12%">Iteración</th><th style="width:20%">Sistema</th><th style="width:18%">Versión</th><th style="width:15%">Entorno</th><th style="width:20%">Cuenta</th><th style="width:15%">Alcance</th></tr></thead><tbody id="r-environment"></tbody></table></div></section>
+<section id="sec-evidencias" class="page-section" style="display:none;">
+<div class="page-header"><h2 class="page-title">Evidencias</h2><div class="page-sub">Todas las capturas de pantalla del testing (<span data-stat="ev.total">0</span> imágenes; los otros <span data-stat="ev.otros">0</span> archivos de evidencia, como PDF y TXT, se abren desde la lista de hallazgos)</div></div>
+<div style="margin-bottom:16px; font-size:12px; color:var(--text-muted);">Haz clic en cualquier miniatura para agrandarla. Las imágenes están organizadas por iteración.</div>
+<div id="r-galeria"></div>
+</section>
+<div id="sec-informe-final" class="page-section" style="display:none;">
+<div class="informe-container-print">
+<div class="informe-header no-print">
+<h1>Informe Final de Testing - MedFull Offline</h1>
+<div class="subtitulo">Plataforma MedFull Offline · Iteración <span data-stat="it.ultima"></span> · <span data-stat="it.ultima.version">v1.0</span></div>
+<div class="meta">
+<span>📅 <span data-stat="informe.fecha"></span></span>
+<span>👤 <span data-texto="autor.nombre"></span></span>
+<span>📋 <span data-stat="casos.total"></span> casos · <span data-stat="hal.activos">5</span> hallazgos activos (<span data-stat="hal.total">5</span> registrados)</span>
+<span>🔴 <span data-stat="hal.sev.Crítica">0</span> críticas</span>
+</div>
+</div>
+<button class="btn-exportar-pdf" onclick="window.print()" title="Exportar a PDF / Imprimir Informe Final" style="margin-bottom:20px; display:inline-block;">🖨️ Exportar a PDF / Imprimir</button>
+
+<section id="sec-inf-1" class="seccion-informe">
+<h2>📋 1. Identificación y Versiones</h2>
+<p class="norma-ref" data-texto="norma.s1"></p>
+<table class="tabla-informe">
+<thead><tr><th style="width:30%">Campo</th><th style="width:70%">Valor</th></tr></thead>
+<tbody>
+<tr><td><strong>Informe</strong></td><td>Informe Final de Testing - MedFull Offline</td></tr>
+<tr><td><strong>Tipo de documento</strong></td><td><span data-texto="tipoDocumento"></span></td></tr>
+<tr><td><strong>Iteración última evaluada</strong></td><td><span data-stat="it.ultima"></span> - <span data-stat="it.ultima.fecha"></span></td></tr>
+<tr><td><strong>Versión de la aplicación</strong></td><td><span data-stat="it.ultima.version">v1.0</span></td></tr>
+<tr><td><strong>Entorno</strong></td><td><span data-stat="it.ultima.ambiente"></span> (<span data-texto="plataformaEntorno"></span>)</td></tr>
+<tr><td><strong>Cuenta de prueba</strong></td><td><span data-stat="it.ultima.cuenta"></span></td></tr>
+<tr><td><strong>Sistema probado</strong></td><td><span data-stat="it.ultima.sistema"></span></td></tr>
+<tr><td><strong>Fecha del informe</strong></td><td><span data-stat="informe.fecha"></span></td></tr>
+<tr><td><strong>Elaborado por</strong></td><td><span data-texto="autor.firma"></span></td></tr>
+<tr><td><strong>Normas aplicadas</strong></td><td><span data-texto="normas"></span></td></tr>
+<tr><td><strong>Total casos de prueba</strong></td><td><span data-stat="casos.total"></span> casos (<span data-stat="casos.rango">CP-001</span>)</td></tr>
+<tr><td><strong>Total hallazgos</strong></td><td><span data-stat="hal.total">5</span> hallazgos registrados · <span data-stat="hal.activos">5</span> activos (<span data-stat="hal.inactivos">0</span> corregidos o descartados)</td></tr>
+<tr><td><strong>Total ejecuciones</strong></td><td><span data-stat="ejec.total">17</span> registros de ejecución</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sec-inf-2" class="seccion-informe">
+<h2>🎯 2. Alcance y Base de Prueba</h2>
+<p class="norma-ref" data-texto="norma.s2"></p>
+<div class="stats-grid-inf">
+<div class="stat-card-inf"><div class="valor"><span data-stat="sistemas.total">1</span></div><div class="etiqueta">Sistemas probados</div><div class="sub"><span data-stat="sistemas.lista">MedFull Offline</span></div></div>
+<div class="stat-card-inf"><div class="valor"><span data-stat="modulos.total">11</span></div><div class="etiqueta">Módulos con casos</div><div class="sub"><span data-stat="modulos.lista"></span></div></div>
+<div class="stat-card-inf"><div class="valor"><span data-stat="it.total">1</span></div><div class="etiqueta">Iteraciones ejecutadas</div><div class="sub"><span data-stat="it.rango"></span></div></div>
+<div class="stat-card-inf"><div class="valor"><span data-stat="ejec.total">17</span></div><div class="etiqueta">Ejecuciones registradas</div><div class="sub">Casos con resultado real</div></div>
+</div>
+<div id="r-inf-exclusiones"></div>
+</section>
+
+<section id="sec-inf-3" class="seccion-informe">
+<h2>🛠️ 3. Método y Herramientas</h2>
+<p class="norma-ref" data-texto="norma.s3"></p>
+<h3>Metodología</h3>
+<ul id="r-inf-metodologia" style="margin-left: 20px; margin-bottom: 16px;"></ul>
+<h3>Herramientas utilizadas</h3>
+<table class="tabla-informe"><thead><tr><th style="width:30%">Herramienta</th><th style="width:70%">Uso</th></tr></thead><tbody id="r-inf-herramientas"></tbody></table>
+</section>
+
+<section id="sec-inf-4" class="seccion-informe">
+<h2>🖥️ 4. Matriz de Entorno</h2>
+<p class="norma-ref" data-texto="norma.s4"></p>
+<table class="tabla-informe"><thead><tr><th style="width:12%">Iteración</th><th style="width:20%">Sistema</th><th style="width:18%">Versión</th><th style="width:18%">Entorno</th><th style="width:20%">Cuenta</th><th style="width:12%">Modo</th></tr></thead><tbody id="r-inf-entorno"></tbody></table>
+</section>
+
+<section id="sec-inf-5" class="seccion-informe">
+<h2>📊 5. Resumen Ejecutivo con Semáforo</h2>
+<p class="norma-ref" data-texto="norma.s5"></p>
+<p style="margin-bottom: 16px; font-size: 14px;">
+Este resumen presenta el estado global del testing de MedFull Offline.
+<span id="r-inf-resumen-intro"></span>
+</p>
+<div id="r-inf-alertas"></div>
+<div class="stats-grid-inf">
+<div class="stat-card-inf"><div class="valor" style="color: var(--primary-dark);"><span data-stat="casos.total"></span></div><div class="etiqueta">Casos definidos</div><div class="sub"><span data-stat="casos.rango">CP-001</span></div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--success);"><span data-stat="ult.res.Pasa">14</span></div><div class="etiqueta">Pasan</div><div class="sub">último resultado de <span data-stat="ult.total">17</span> casos</div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--warning);"><span data-stat="ult.res.Pasa con observaciones">2</span></div><div class="etiqueta">Con observaciones</div><div class="sub">requieren revisión</div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--danger);"><span data-stat="ult.res.Falla">1</span></div><div class="etiqueta">Fallas</div><div class="sub">bloquean liberación</div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--danger);"><span data-stat="hal.activos">5</span></div><div class="etiqueta">Hallazgos activos</div><div class="sub"><span data-stat="hal.sev.Crítica">0</span> críticas · <span data-stat="hal.sev.Normal">1</span> normales · de <span data-stat="hal.total">5</span> registrados</div></div>
+</div>
+<h3>Última iteración: <span data-stat="it.ultima"></span></h3>
+<div id="r-inf-ultima"></div>
+<h3>Semáforo por módulo</h3>
+<div class="semaforo-inf" id="r-inf-semaforo"></div>
+<div id="r-inf-decision"></div>
+</section>
+
+<section id="sec-inf-6" class="seccion-informe">
+<h2>📦 6. Resultados por Módulo</h2>
+<p class="norma-ref" data-texto="norma.s6"></p>
+<p style="margin-bottom: 12px;">Último resultado de cada caso de prueba (la ejecución de la iteración más reciente).</p>
+<table class="tabla-informe"><thead><tr><th style="width:24%">Módulo</th><th style="width:11%">Casos</th><th style="width:11%">Pasan</th><th style="width:11%">Obs.</th><th style="width:11%">Parcial</th><th style="width:11%">Fallas</th><th style="width:21%">Estado</th></tr></thead><tbody id="r-inf-resultados"></tbody></table>
+<h3>Casos que fallan (bloquean liberación)</h3>
+<table class="tabla-informe"><thead><tr><th style="width:12%">ID</th><th style="width:50%">Caso</th><th style="width:18%">Módulo</th><th style="width:20%">Hallazgo</th></tr></thead><tbody id="r-inf-fallan"></tbody></table>
+</section>
+
+<section id="sec-inf-7" class="seccion-informe">
+<h2>🐛 7. Defectos por Severidad</h2>
+<p class="norma-ref" data-texto="norma.s7"></p>
+<div class="stats-grid-inf">
+<div class="stat-card-inf"><div class="valor" style="color: var(--danger);"><span data-stat="hal.sev.Crítica">0</span></div><div class="etiqueta">Críticas</div><div class="sub" id="r-inf-sev-Crítica"></div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--text-muted);"><span data-stat="hal.sev.Normal">1</span></div><div class="etiqueta">Normales</div><div class="sub" id="r-inf-sev-Normal"></div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--warning);"><span data-stat="hal.sev.Menor">1</span></div><div class="etiqueta">Menores</div><div class="sub" id="r-inf-sev-Menor"></div></div>
+<div class="stat-card-inf"><div class="valor" style="color: var(--text-muted);"><span data-stat="hal.sev.Trivial">0</span></div><div class="etiqueta">Triviales</div><div class="sub" id="r-inf-sev-Trivial"></div></div>
+</div>
+<table class="tabla-informe"><thead><tr><th style="width:15%">Severidad</th><th style="width:15%">Cantidad</th><th style="width:70%">Ejemplos representativos</th></tr></thead><tbody id="r-inf-sev-ejemplos"></tbody></table>
+<div class="alert-amarillo-inf"><strong>Nota:</strong> Los IDs OFF-HAL-* corresponden a la lista de hallazgos de la plataforma (sección Hallazgos); entre paréntesis, su ID anterior (D-*, DA-*, M-*…), usado en informes previos y en el manual de usuario mejorado.</div>
+<h3>Defectos activos por característica de calidad (ISO/IEC 25010)</h3>
+<table class="tabla-informe"><thead id="r-inf-calidad-head"></thead><tbody id="r-inf-calidad"></tbody></table>
+<div id="r-inf-calidad-nota"></div>
+<h3>Reprueba de la última iteración (<span data-stat="it.ultima"></span>)</h3>
+<div id="r-inf-reprueba"></div>
+</section>
+
+<section id="sec-inf-8" class="seccion-informe">
+<h2>📚 8. Documentación Desactualizada (Aparte)</h2>
+<p class="norma-ref" data-texto="norma.s8"></p>
+<p id="r-inf-doc-intro" style="margin-bottom: 16px;"></p>
+<table class="tabla-informe"><thead><tr><th style="width:12%">ID</th><th style="width:45%">Hallazgo</th><th style="width:18%">Módulo</th><th style="width:15%">Severidad</th><th style="width:15%">Estado</th></tr></thead><tbody id="r-inf-doc"></tbody></table>
+<div id="r-inf-doc-resumen"></div>
+</section>
+
+<section id="sec-inf-9" class="seccion-informe">
+<h2>📱 9. Consistencia Web-Móvil</h2>
+<p class="norma-ref" data-texto="norma.s9"></p>
+<table class="tabla-informe"><thead><tr><th style="width:25%">Elemento</th><th style="width:35%">Web (Escritorio)</th><th style="width:40%">Móvil (390 × 844)</th></tr></thead><tbody id="r-inf-movil"></tbody></table>
+<div id="r-inf-movil-alerta"></div>
+</section>
+
+<section id="sec-inf-10" class="seccion-informe">
+<h2>🔐 10. Controles de Seguridad (Guía de seguridad)</h2>
+<p class="norma-ref" data-texto="norma.s10"></p>
+<p id="r-inf-seg-intro" style="margin-bottom: 16px;"></p>
+<div class="stats-grid-inf" id="r-inf-seg-tarjetas"></div>
+<h3>10.1 Estado por sección de la guía</h3>
+<table class="tabla-informe"><thead><tr><th style="width:36%">Sección de la guía</th><th style="width:12%">Controles</th><th style="width:13%">Verificado</th><th style="width:13%">Hallazgo</th><th style="width:14%">Pendiente</th><th style="width:12%">No aplica</th></tr></thead><tbody id="r-inf-seg-secciones"></tbody></table>
+<h3>10.2 Matriz de verificación: código, prueba automatizada y entorno desplegado</h3>
+<p class="nota-seg">La guía pide registrar por separado lo verificado en código, en pruebas automatizadas y en el entorno desplegado. «Código» es el código público del frontend publicado (el del backend no está disponible para esta revisión).</p>
+<table class="tabla-informe tabla-seg"><thead><tr><th style="width:9%">ID</th><th style="width:27%">Control</th><th style="width:13%">Código</th><th style="width:13%">Prueba autom.</th><th style="width:13%">Entorno desplegado</th><th style="width:13%">Estado</th><th style="width:12%">Hallazgos</th></tr></thead><tbody id="r-inf-seg-matriz"></tbody></table>
+<div id="r-inf-seg-alerta"></div>
+<h3>10.3 Fichas «Control revisado»</h3>
+<p class="nota-seg">Una ficha por control, con los campos del bloque «Control revisado» de la guía (sección 5). Las evidencias omiten contraseñas, tokens, cookies y datos personales.</p>
+<div id="r-inf-seg-fichas"></div>
+</section>
+
+<section id="sec-inf-11" class="seccion-informe">
+<h2>❌ 11. Qué No Se Probó y Por Qué</h2>
+<p class="norma-ref" data-texto="norma.s11"></p>
+<table class="tabla-informe"><thead><tr><th style="width:25%">Elemento</th><th style="width:55%">Razón</th><th style="width:20%">Estado</th></tr></thead><tbody id="r-inf-no-probado"></tbody></table>
+</section>
+
+<section id="sec-inf-12" class="seccion-informe">
+<h2>✅ 12. Conclusión contra los Criterios de Salida</h2>
+<p class="norma-ref" data-texto="norma.s12"></p>
+<div class="conclusion-inf">
+<h3>Evaluación final</h3>
+<p style="margin-bottom: 16px;">
+Tras <span data-stat="it.total">1</span> iteraciones de testing (<span data-stat="it.rango"></span>) sobre MedFull Offline <span data-stat="it.ultima.version"></span>, se ejecutaron <strong><span data-stat="casos.total"></span></strong> casos de prueba con <strong><span data-stat="hal.total">5</span></strong> hallazgos registrados, <strong><span data-stat="hal.activos">5</span></strong> de ellos activos (abiertos o por confirmar), de los cuales <strong><span data-stat="hal.sev.Crítica">0</span></strong> son críticos.
+</p>
+<p id="r-inf-conclusion-ultima" style="margin-bottom: 16px;"></p>
+<h3>Criterios de salida evaluados</h3>
+<table class="tabla-informe"><thead><tr><th style="width:40%">Criterio</th><th style="width:20%">Estado</th><th style="width:40%">Evidencia</th></tr></thead><tbody id="r-inf-criterios"></tbody></table>
+<div id="r-inf-recomendacion"></div>
+</div>
+<div class="nota-pie-inf">
+Informe generado por la Plataforma de Testing · Datos desde datos/ · Estándares: <span data-texto="normas"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de evidencias"><button type="button" class="lightbox-close" aria-label="Cerrar visor" onclick="cerrarLightbox()">&times;</button><button type="button" class="lightbox-prev" aria-label="Imagen anterior" onclick="lightboxPrev()">&lt;</button><div class="lightbox-content"><img class="lightbox-img" id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></div><button type="button" class="lightbox-next" aria-label="Imagen siguiente" onclick="lightboxNext()">&gt;</button><div class="lightbox-caption" id="lightbox-caption" aria-live="polite"></div></div>
+<div class="footer">Plataforma de Testing MedFull Offline · panel v3 · Datos desde datos/ · Evidencias en carpeta evidencias/ · <span data-texto="normas"></span></div>
+
+<script src="js/datos.js?v=20261222161751"></script>
+<script src="js/informe_textos.js"></script>
+<script src="js/interaccion.js"></script>
+<script src="js/calculos.js"></script>
+<script src="js/render.js"></script>
+</body></html>

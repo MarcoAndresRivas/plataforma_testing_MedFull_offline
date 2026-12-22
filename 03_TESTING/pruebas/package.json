@@ -1,0 +1,17 @@
+{
+  "name": "pruebas-medfull-offline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas automáticas (Playwright) de la app de escritorio MedFull Offline.",
+  "scripts": {
+    "instalar": "npm install",
+    "test": "playwright test",
+    "listar": "playwright test --list",
+    "reporte": "playwright show-report reporte"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

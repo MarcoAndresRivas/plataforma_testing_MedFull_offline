@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-006_subidas_apagadas
+Las cuatro subidas al servidor están apagadas
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+Pacientes, atenciones, admisiones y archivos no se suben: cada función startUpload empieza con return true. En 2 minutos con conexión no salió ninguna. El commit baa547f lo describe como temporal.
+
+Por qué importa
+Lo registrado sin conexión se queda solo en el equipo y nunca llega al servidor.
+
+Quién corrige
+Sincronización
+
+Qué hacer
+Quitar el return true de las cuatro funciones después de resolver OFF-HAL-019 y OFF-HAL-020.
+
+Criterio de cierre
+Al reconectar, lo creado sin conexión aparece en el servidor.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-SYNC-01_atenciones_tras_reconectar.png

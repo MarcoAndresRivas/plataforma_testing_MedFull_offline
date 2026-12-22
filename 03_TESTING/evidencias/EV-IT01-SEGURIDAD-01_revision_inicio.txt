@@ -1,0 +1,8 @@
+EV-IT01-SEGURIDAD-01 · Exposición de datos al iniciar
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · Revisión de código y app en ejecución. Ningún valor secreto se copió aquí.
+
+- OFF-HAL-003: src/main/program.ts abre las herramientas de desarrollador también en la rama que no es de desarrollo. Se abrieron en cada inicio.
+- OFF-HAL-004: src/renderer/src/pages/auth/login.vue tiene valor inicial en correo y contraseña ([REDACTADO]). No se usaron.
+- OFF-HAL-005: src/database/adapter.ts imprime parámetros y resultados de cada consulta. Se vio en la consola con datos inventados.
+
+Por confirmar: comportamiento en la versión instalada y vigencia de las credenciales.

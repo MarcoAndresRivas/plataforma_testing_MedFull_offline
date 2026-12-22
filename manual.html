@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de Uso · Plataforma de Testing MedFull Offline</title>
+<style>
+    :root {
+        --primary: #1e3a8a; --primary-dark: #172a52; --success: #10b981; --warning: #f59e0b; --danger: #dc2626;
+        --bg: #f8fafc; --card: #ffffff; --soft: #f1f5f9; --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+        --info-bg: #e0f2fe; --info-fg: #0c4a6e; --warn-bg: #fef3c7; --warn-fg: #92400e; --ok-bg: #dcfce7; --ok-fg: #166534;
+        --radius: 8px; --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --primary: #93b4ff; --primary-dark: #c7d7ff; --bg: #0f172a; --card: #111c33; --soft: #1b2742; --border: #2a3a5c;
+            --text: #e2e8f0; --muted: #94a3b8; --info-bg: #0c2a3f; --info-fg: #bae6fd; --warn-bg: #3a2a06; --warn-fg: #fcd34d;
+            --ok-bg: #0b2e1c; --ok-fg: #86efac;
+        }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .manual { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+    header { background: #172a52; color: #fff; padding: 28px; border-radius: var(--radius); margin-bottom: 20px; }
+    header h1 { font-size: 26px; margin-bottom: 6px; }
+    header p { opacity: 0.9; font-size: 14px; }
+    nav.toc { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; }
+    nav.toc h2 { font-size: 13px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    nav.toc ol { columns: 2; column-gap: 24px; padding-left: 20px; }
+    nav.toc a { color: var(--primary); text-decoration: none; }
+    nav.toc a:hover { text-decoration: underline; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow); }
+    section h2 { color: var(--primary-dark); margin-bottom: 14px; font-size: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 6px; }
+    section h3 { margin: 18px 0 8px; font-size: 16px; }
+    p, ul, ol { margin-bottom: 10px; }
+    ul, ol { padding-left: 22px; }
+    li { margin-bottom: 4px; }
+    code { font-family: Consolas, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; overflow-x: auto; font-size: 13px; margin-bottom: 10px; }
+    .alert { padding: 12px 16px; border-radius: var(--radius); margin: 14px 0; font-size: 14px; }
+    .alert-info { background: var(--info-bg); color: var(--info-fg); }
+    .alert-warning { background: var(--warn-bg); color: var(--warn-fg); }
+    .alert-success { background: var(--ok-bg); color: var(--ok-fg); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--soft); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .flow span.box { background: var(--soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; font-size: 13px; }
+    .flow span.arrow { color: var(--muted); }
+    .steps { counter-reset: paso; list-style: none; padding-left: 0; }
+    .steps li { counter-increment: paso; position: relative; padding: 10px 12px 10px 48px; margin-bottom: 8px; background: var(--soft); border-radius: var(--radius); }
+    .steps li::before { content: counter(paso); position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: var(--card); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    figure { text-align: center; margin: 14px 0; }
+    figure img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+    figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    footer { margin-top: 32px; padding: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 700px) { nav.toc ol { columns: 1; } header { padding: 20px; } }
+    @media print { nav.toc { display: none; } section { break-inside: avoid; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="manual">
+
+<header>
+    <h1>📘 Manual de Uso — Plataforma de Testing MedFull Offline</h1>
+    <p>Guía operativa para registrar pruebas, repasar hallazgos y mantener el panel al día. Actualizado el 22/12/2026.</p>
+</header>
+
+<nav class="toc" aria-label="Contenido">
+    <h2>Contenido</h2>
+    <ol>
+        <li><a href="#inicio">Inicio rápido</a></li>
+        <li><a href="#flujo">Cómo fluyen los datos</a></li>
+        <li><a href="#panel">Abrir y recorrer el panel</a></li>
+        <li><a href="#ronda">Ejecutar una ronda (iteración)</a></li>
+        <li><a href="#reprueba">Reprobar hallazgos</a></li>
+        <li><a href="#nuevo-hallazgo">Registrar un hallazgo nuevo</a></li>
+        <li><a href="#evidencias">Evidencias: nombre, carpeta y privacidad</a></li>
+        <li><a href="#actualizar">Actualizar el panel</a></li>
+        <li><a href="#registrador">Registrador</a></li>
+        <li><a href="#valores">Valores permitidos</a></li>
+        <li><a href="#faq">Preguntas frecuentes</a></li>
+    </ol>
+</nav>
+
+<section id="inicio">
+    <h2>1. Inicio rápido</h2>
+    <ol class="steps">
+        <li>Abre <code>index.html</code> de esta carpeta con doble clic (Chrome, Edge o Firefox). No necesita servidor ni instalación.</li>
+        <li>Para registrar resultados, edita los CSV de <code>datos/</code> (se abren con Excel; separador <code>;</code>, UTF-8).</li>
+        <li>Guarda las capturas en <code>03_TESTING/evidencias/</code> con el nombre estándar (sección 7).</li>
+        <li>Desde esta carpeta ejecuta <code>python herramientas/actualizar_panel.py</code>. Valida los datos, copia las evidencias nuevas y actualiza el panel.</li>
+        <li>Recarga <code>index.html</code>.</li>
+    </ol>
+    <div class="alert alert-warning"><strong>Regla de oro:</strong> nunca edites <code>js/datos.js</code> a mano. Se genera desde los CSV y se sobrescribe en cada actualización.</div>
+</section>
+
+<section id="flujo">
+    <h2>2. Cómo fluyen los datos</h2>
+    <div class="flow" role="img" aria-label="Los CSV de datos pasan por actualizar_panel.py, que valida y escribe datos.js; el panel lee datos.js">
+        <span class="box">datos/*.csv<br><small>fuente de verdad</small></span><span class="arrow">→</span>
+        <span class="box">actualizar_panel.py<br><small>valida + copia evidencias</small></span><span class="arrow">→</span>
+        <span class="box">js/datos.js<br><small>generado</small></span><span class="arrow">→</span>
+        <span class="box">index.html<br><small>panel</small></span>
+    </div>
+    <div class="table-wrap"><table>
+        <tr><th>Archivo</th><th>Qué guarda</th></tr>
+        <tr><td><code>casos.csv</code></td><td>Casos de prueba CP-xxx (qué se prueba y qué se espera).</td></tr>
+        <tr><td><code>ejecucion.csv</code></td><td>Una fila por caso ejecutado en cada iteración: resultado, hallazgos, evidencias y nota.</td></tr>
+        <tr><td><code>hallazgos.csv</code></td><td>Hallazgos OFF-HAL-xxx con estado e historial de repruebas en <code>nota_estado</code>.</td></tr>
+        <tr><td><code>iteraciones.csv</code></td><td>Una fila por ronda IT-NN: fecha, versión, cuenta, alcance y resumen.</td></tr>
+    </table></div>
+    <p><code>actualizar_panel.py</code> valida los CSV de <code>03_TESTING/datos/</code> y actualiza <code>js/datos.js</code>. No modifica los CSV ni el HTML; el panel muestra las evidencias directo desde <code>03_TESTING/evidencias/</code>.</p>
+</section>
+
+<section id="panel">
+    <h2>3. Abrir y recorrer el panel</h2>
+    <p>El panel abre en <strong>Hallazgos</strong>. El encabezado muestra el total de casos, los hallazgos activos y los críticos; el chip de críticos se pone rojo cuando hay alguno y lleva a las alertas. El menú lateral tiene estas secciones:</p>
+    <div class="table-wrap"><table>
+        <tr><th>Sección</th><th>Para qué sirve</th></tr>
+        <tr><td>Hallazgos</td><td>Portada. Arriba, «Requieren atención»: cada hallazgo crítico o bloqueante abierto, con qué significa, si su impacto está confirmado o por confirmar, quién corrige, qué hacer, si se revisó en la última iteración y su evidencia. Debajo, los de seguridad de severidad normal, la barra por severidad (clic para filtrar) y la lista completa: clic en una fila para ver el detalle. Filtros por severidad, módulo, quién corrige, verificación, estado y última reprueba.</td></tr>
+        <tr><td>Resumen</td><td>Las alertas en versión corta y el estado general de casos y hallazgos activos por severidad.</td></tr>
+        <tr><td>Gráficos</td><td>Casos por módulo, hallazgos por severidad y tendencia por iteración (<em>🔄 Actualizar Gráficos</em> los recalcula).</td></tr>
+        <tr><td>Casos</td><td>Todos los casos con su último resultado; filtros por sistema, módulo y estado (<em>🔍 Aplicar filtros</em>).</td></tr>
+        <tr><td>Cronología</td><td>Las iteraciones en orden, con su resumen.</td></tr>
+        <tr><td>Comportamientos</td><td>Casos agrupados por módulo y funcionalidad.</td></tr>
+        <tr><td>Ejecutores / Entorno</td><td>Cuenta, versión y ambiente de cada iteración.</td></tr>
+        <tr><td>Evidencias</td><td>Galería de capturas por iteración; clic para ampliar.</td></tr>
+        <tr><td>Informe Final</td><td>Informe en 12 secciones con semáforo; la sección 5 empieza con las alertas que requieren atención; <em>🖨️ Exportar a PDF / Imprimir</em>.</td></tr>
+    </table></div>
+</section>
+
+<section id="ronda">
+    <h2>4. Ejecutar una ronda (iteración)</h2>
+    <ol class="steps">
+        <li><strong>Prepara.</strong> Elige el siguiente número de iteración (la primera es IT-01), define el alcance y respalda <code>datos/</code> en una copia aparte.</li>
+        <li><strong>Ejecuta cada caso.</strong> Sigue sus pasos, compara con el resultado esperado y toma capturas de los pasos clave.</li>
+        <li><strong>Clasifica.</strong> Usa uno de los resultados de la sección 10. Si algo falla, busca primero si ya existe un hallazgo.</li>
+        <li><strong>Anota.</strong> Agrega una fila en <code>ejecucion.csv</code>: <code>IT-NN;CP-xxx;resultado;OFF-HAL-…;itNN/EV-…;nota</code>.</li>
+        <li><strong>Cierra.</strong> Agrega la fila de la iteración en <code>iteraciones.csv</code> con alcance y resumen, y actualiza el panel (sección 8).</li>
+    </ol>
+    <h3>Metodología con la suite automática</h3>
+    <p>Cada iteración usa dos corridas completas de la suite (<code>03_TESTING\pruebas</code>), que no tienen costo, y entre ellas la revisión manual:</p>
+    <ol class="steps">
+        <li><strong>Apertura.</strong> Suite completa de solo lectura: <code>ejecutar_pruebas.ps1 -Iteracion IT-NN</code>. Mientras corre se revisan los cambios de la versión recibida (commit) para saber qué pruebas deberían cambiar.</li>
+        <li><strong>Contraste.</strong> Cada prueba se compara con la iteración anterior. Un cambio de resultado se confirma a mano antes de cerrar o reabrir el hallazgo; una corrección informada que la prueba no ve se revisa a mano; toda prueba omitida lleva su motivo.</li>
+        <li><strong>Reprueba manual</strong> de lo que la suite no cubre, con evidencia.</li>
+        <li><strong>Actualización de la suite.</strong> Prueba nueva para cada hallazgo nuevo comprobable y para cada corregido sin prueba; ajuste cuando la corrección cambia lo esperado o la prueba dio un falso resultado.</li>
+        <li><strong>Corrida corta</strong> de las pruebas nuevas o ajustadas: <code>-Solo "OFF-HAL-…"</code>.</li>
+        <li><strong>Cierre.</strong> Suite completa más las escrituras de prueba: <code>-Iteracion IT-NN -Escrituras</code>. Es el resultado oficial de la iteración. Si una prueba cambia respecto de la apertura sin versión nueva, se marca como inestable y se revisa.</li>
+        <li><strong>Registro</strong> (pasos «Anota» y «Cierra»), subida a GitHub, copia en la carpeta del tester y capturas del panel como comprobante.</li>
+    </ol>
+    <div class="alert alert-info"><strong>Seguridad:</strong> la configuración recibida apunta a los servidores <code>prod</code>. No sincronices ni guardes atenciones con conexión hasta que el equipo confirme un ambiente y una cuenta de prueba.</div>
+</section>
+
+<section id="reprueba">
+    <h2>5. Reprobar hallazgos</h2>
+    <p>Reprobar es volver a ejecutar los pasos de un hallazgo activo para ver si sigue ocurriendo. El historial se acumula en la columna <code>nota_estado</code> de <code>hallazgos.csv</code>, sin borrar lo anterior.</p>
+    <h3>Formato de cada reprueba</h3>
+    <pre>IT-NN (dd/mm/aaaa): Resultado: qué se hizo y qué se observó.</pre>
+    <p>Ejemplo:</p>
+    <pre>IT-02 (19/11/2026): Corregido: el título ya muestra «MedFull Offline» en todas las rutas.</pre>
+    <div class="table-wrap"><table>
+        <tr><th>Resultado</th><th>Cuándo usarlo</th><th>¿Cambia el estado?</th></tr>
+        <tr><td>Persiste</td><td>Ocurre igual que antes.</td><td>No</td></tr>
+        <tr><td>Cambió</td><td>Ocurre, pero distinto (anota la diferencia).</td><td>No</td></tr>
+        <tr><td>Corregido</td><td>Ya no ocurre y hay evidencia.</td><td>Sí: pasa a <em>Corregido</em></td></tr>
+        <tr><td>No se reproduce</td><td>No ocurrió esta vez, pero no hay certeza de que esté corregido.</td><td>No</td></tr>
+        <tr><td>Reaparece</td><td>Estaba corregido y volvió a ocurrir.</td><td>Sí: vuelve a <em>Abierto</em></td></tr>
+        <tr><td>No probado</td><td>No se pudo reprobar (anota el motivo).</td><td>No</td></tr>
+        <tr><td>Por revisar</td><td>Se probó, pero el resultado necesita una segunda mirada (anota qué falta).</td><td>No</td></tr>
+    </table></div>
+    <p>Agrega las capturas nuevas al final de la columna <code>evidencias</code> del hallazgo, separadas por coma.</p>
+</section>
+
+<section id="nuevo-hallazgo">
+    <h2>6. Registrar un hallazgo nuevo</h2>
+    <ol class="steps">
+        <li><strong>Busca duplicados</strong> en <code>hallazgos.csv</code> por pantalla, mensaje o endpoint. Si existe, repruébalo en vez de crear otro.</li>
+        <li><strong>Asigna el ID siguiente:</strong> el número más alto existente + 1. Los IDs nunca se reutilizan, ni siquiera los de hallazgos descartados.</li>
+        <li><strong>Completa como mínimo:</strong> <code>titulo</code>, <code>descripcion</code> (pasos, esperado y observado), <code>tipo</code>, <code>severidad</code>, <code>estado</code>, <code>sistema</code>, <code>modulo</code>, <code>detectado_en</code> (IT-NN), <code>casos</code> y <code>evidencias</code>.</li>
+        <li><strong>Elige la severidad</strong> por impacto: <em>Crítica</em> bloquea el uso o pierde datos; <em>Normal</em> afecta una función con alternativa; <em>Menor</em> molesta sin bloquear; <em>Trivial</em> es estético o de texto.</li>
+        <li><strong>Si no estás seguro</strong> de que sea un defecto, usa el estado <em>Por confirmar</em>.</li>
+    </ol>
+    <div class="alert alert-warning">No borres hallazgos ni casos. Si un hallazgo no corresponde, cámbialo a <em>Descartado</em> y explica el motivo en <code>nota_estado</code>.</div>
+</section>
+
+<section id="evidencias">
+    <h2>7. Evidencias: nombre, carpeta y privacidad</h2>
+    <pre>EV-ITNN-&lt;CP-xxx|OFF-HAL-xxx&gt;-NN_Descripcion_corta.ext</pre>
+    <ul>
+        <li><strong>ITNN</strong>: iteración (IT01). <strong>CP/HAL</strong>: caso o hallazgo al que pertenece. <strong>NN</strong>: 01, 02, 03…</li>
+        <li>Ejemplos: <code>EV-IT01-CP001-01_carga_pagina_login.png</code>, <code>EV-IT01-OFF-HAL-001-01_titulo_sin_traducir.png</code>.</li>
+        <li><strong>Carpeta:</strong> <code>03_TESTING/evidencias/</code>. En los CSV se escriben relativas a <code>datos</code>, por ejemplo <code>../evidencias/EV-IT08-LOGIN-01_pagina_login.png</code>.</li>
+        <li><strong>Formatos:</strong> PNG o JPG para pantallas; TXT para respuestas de red o consola.</li>
+    </ul>
+    <div class="alert alert-warning"><strong>Privacidad (Ley 21.719):</strong> ninguna evidencia puede mostrar contraseñas, tokens, RUT, correos ni nombres reales. Reemplázalos por <code>[REDACTADO]</code> antes de guardar. Los registros de consola suelen traer tokens en las URL: revísalos siempre. El validador rechaza datos personales que detecta.</div>
+</section>
+
+<section id="actualizar">
+    <h2>8. Actualizar el panel</h2>
+    <pre>cd plataforma_testing_offline
+python herramientas/actualizar_panel.py --revisar
+python herramientas/actualizar_panel.py</pre>
+    <p>El primer comando valida los datos y muestra qué cambiaría, sin escribir. El segundo reescribe <code>js/datos.js</code>; el panel lee las evidencias directo de <code>03_TESTING/evidencias/</code>. Si falta un CSV o una columna esperada, lo indica y no modifica nada.</p>
+    <div class="alert alert-info">Los CSV y las evidencias son la fuente de verdad. <code>js/datos.js</code> se puede regenerar siempre con <code>actualizar_panel.py</code>.</div>
+</section>
+
+<section id="registrador">
+    <h2>9. Registrador</h2>
+    <p><code>registrador.html</code> (versión 2) registra una ronda sin abrir los CSV. Lee los datos del panel <strong>solo para consultar</strong> y descarga los CSV de trabajo de la ronda; nunca modifica <code>datos/</code> ni <code>js/datos.js</code>.</p>
+    <ol class="steps">
+        <li><strong>Ronda.</strong> Escribe la iteración (propone la siguiente). Si es nueva, completa su ficha; si ya existe, los registros se suman a ella. Pulsa <em>Guardar ronda</em>.</li>
+        <li><strong>Ejecución.</strong> Una fila por caso: muestra el resultado esperado y el último resultado del caso.</li>
+        <li><strong>Reprueba.</strong> Elige el hallazgo (muestra su última nota) y el resultado de la sección 5.</li>
+        <li><strong>Hallazgo nuevo.</strong> Busca duplicados primero. El ID se asigna solo con el siguiente número libre; solo se puede quitar el último para no dejar huecos.</li>
+        <li><strong>Exportar.</strong> Descarga los archivos (<code>iteracion_itNN.csv</code>, <code>ejecucion_itNN.csv</code>, <code>reprueba_hallazgos_itNN.csv</code>, <code>hallazgos_nuevos_itNN.csv</code>) y copia sus filas en los CSV de <code>datos/</code>.</li>
+        <li><strong>Actualiza el panel</strong> desde la carpeta de la plataforma:</li>
+    </ol>
+    <pre>cd plataforma_testing_offline
+python herramientas/actualizar_panel.py --revisar
+python herramientas/actualizar_panel.py</pre>
+    <p>El primer comando solo valida; el segundo escribe <code>js/datos.js</code>. Las evidencias se guardan en <code>03_TESTING/evidencias/</code>.</p>
+    <div class="alert alert-info">El borrador queda guardado en este navegador hasta que pulses <em>Vaciar borrador</em>. Bloquea correos, RUT, contraseñas y tokens en las notas; los nombres de evidencia que no siguen el formato solo generan un aviso.</div>
+</section>
+
+<section id="valores">
+    <h2>10. Valores permitidos</h2>
+    <div class="table-wrap"><table>
+        <tr><th>Campo</th><th>Valores</th></tr>
+        <tr><td>Resultado de un caso</td><td>Pasa · Pasa con observaciones · Parcial · Falla · Bloqueado · No ejecutado · Fuera de alcance</td></tr>
+        <tr><td>Estado de un hallazgo</td><td>Abierto · Por confirmar · Corregido · Descartado</td></tr>
+        <tr><td>Severidad</td><td>Crítica · Normal · Menor · Trivial</td></tr>
+        <tr><td>Sistema</td><td>MedFull Offline</td></tr>
+        <tr><td>Modo de una iteración</td><td>Lectura · Escritura · Lectura y escritura</td></tr>
+    </table></div>
+</section>
+
+<section id="faq">
+    <h2>11. Preguntas frecuentes</h2>
+    <p><strong>Edité datos.js y mis cambios desaparecieron.</strong><br>Es lo esperado: se genera desde los CSV. Haz el cambio en <code>datos/*.csv</code> y vuelve a generar.</p>
+    <p><strong>Un caso ya no falla, ¿lo edito?</strong><br>No: agrega una fila nueva en <code>ejecucion.csv</code> con la iteración actual. El panel muestra el último resultado y conserva el historial.</p>
+    <p><strong>Un hallazgo ya no ocurre.</strong><br>Agrega la reprueba «Corregido» con evidencia y cambia el estado a <em>Corregido</em>.</p>
+    <p><strong>Las imágenes no se ven.</strong><br>La carpeta <code>03_TESTING/evidencias/</code> debe estar junto a <code>index.html</code>, dentro del mismo proyecto. Si falta una imagen, revisa que esté citada en los CSV y vuelve a ejecutar <code>actualizar_panel.py</code>.</p>
+    <p><strong>¿Necesito saber programar?</strong><br>No. Basta con editar CSV en Excel y ejecutar un comando.</p>
+</section>
+
+<footer>Manual de Uso · Plataforma de Testing MedFull Offline · Datos en <code>03_TESTING/datos/</code> · Evidencias en <code>03_TESTING/evidencias/</code></footer>
+</div>
+</body>
+</html>

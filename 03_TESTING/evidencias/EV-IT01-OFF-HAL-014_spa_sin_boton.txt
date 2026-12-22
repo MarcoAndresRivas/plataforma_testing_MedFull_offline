@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-014_spa_sin_boton
+En policlínicos SPA la ficha no tiene botón para guardar ni cerrar
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: BLOQUEANTE, CONFIRMADO
+
+Qué se observó
+Con médico y con paramédico. La tarjeta anterior a «Antecedentes» sale vacía y la consola muestra: Cannot read properties of null (reading IsMedicAvailable).
+
+Por qué importa
+En estos policlínicos la atención se crea, pero no se puede terminar.
+
+Quién corrige
+Interfaz
+
+Qué hacer
+Dar un valor inicial a medicAvailableForm antes de mostrar la ficha.
+
+Criterio de cierre
+La ficha muestra la pregunta de médico disponible y el botón de guardar.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-SPA-01_sin_boton_de_cierre.png

@@ -1,0 +1,6 @@
+node_modules/
+.auth/
+reporte/
+resultados/
+test-results/
+playwright-report/

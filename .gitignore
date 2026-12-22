@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+lib/
+lib64/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Credenciales y datos sensibles (no subir a repositorio público)
+# Los CSV contienen credenciales de prueba - revisar antes de subir a GitHub público
+*.env
+.env*
+*.db
+*.db-*
+.secrets
+
+# Browser harness temp
+.cache/
+.tmp/
+tmp/
+# Testing: dependencias, sesión y resultados de Playwright; carpetas por borrar
+node_modules/
+.auth/
+03_TESTING/pruebas/reporte/
+03_TESTING/pruebas/resultados/
+_to_delete/
+
+# Paquetes de entrega (se generan desde el repositorio)
+03_TESTING/entregables/Entrega_*
+
+# Configuración local de herramientas de IA (rutas del equipo)
+.gemini/
+.impeccable/

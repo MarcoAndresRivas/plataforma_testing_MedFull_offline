@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-018_documentos_laborales
+En eventos laborales no se habilita «Enviar Documentos»
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · copia de trabajo en Linux con servidor simulado y datos inventados
+
+Estado de verificación: CRÍTICA, IMPACTO POR CONFIRMAR
+
+Qué se observó
+Se adjuntaron todos los archivos pedidos y el botón siguió deshabilitado. Los botones de DIAT, DIEP, DAT y TAP no procesan el archivo elegido. Para llegar aquí se forzó el estado de la atención en la base local.
+
+Por qué importa
+Un accidente laboral no se podría completar aunque se resuelva el cierre.
+
+Quién corrige
+Interfaz
+
+Qué hacer
+Agregar on-change a esos botones, como en el del RIAC (reports-module.vue).
+
+Criterio de cierre
+Al adjuntar todo, «Enviar Documentos» se habilita y cierra.
+
+Falta confirmar
+Comportamiento en Windows y con los servidores reales.
+
+Capturas y PDF: EV-IT01-ARCHIVO-02_diat_adjunta_envio_deshabilitado.png

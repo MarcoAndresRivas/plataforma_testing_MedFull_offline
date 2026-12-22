@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registrador de Testing — MedFull Offline</title>
+<style>
+    :root {
+        --primary: #1e3a8a; --primary-strong: #172a52; --on-primary: #ffffff;
+        --bg: #f8fafc; --card: #ffffff; --soft: #f1f5f9; --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+        --ok-bg: #dcfce7; --ok-fg: #166534; --warn-bg: #fef3c7; --warn-fg: #92400e; --err-bg: #fee2e2; --err-fg: #991b1b;
+        --info-bg: #e0f2fe; --info-fg: #0c4a6e; --radius: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --primary: #93b4ff; --primary-strong: #c7d7ff; --on-primary: #0f172a;
+            --bg: #0f172a; --card: #111c33; --soft: #1b2742; --border: #2a3a5c; --text: #e2e8f0; --muted: #94a3b8;
+            --ok-bg: #0b2e1c; --ok-fg: #86efac; --warn-bg: #3a2a06; --warn-fg: #fcd34d; --err-bg: #3b0d0d; --err-fg: #fca5a5;
+            --info-bg: #0c2a3f; --info-fg: #bae6fd;
+        }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; font-size: 14px; }
+    header.top { background: #172a52; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    header.top h1 { font-size: 22px; }
+    header.top .meta { font-size: 12px; opacity: 0.85; }
+    header.top a { color: #fff; font-size: 13px; }
+    .layout { display: flex; min-height: calc(100vh - 56px); }
+    nav.side { width: 210px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--border); padding: 12px 0; }
+    nav.side button { display: flex; justify-content: space-between; width: 100%; text-align: left; background: none; border: none; border-left: 3px solid transparent; padding: 10px 16px; font-size: 14px; color: var(--text); cursor: pointer; }
+    nav.side button:hover { background: var(--soft); }
+    nav.side button[aria-current="page"] { border-left-color: var(--primary); color: var(--primary); font-weight: 600; background: var(--soft); }
+    .count { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 0 7px; font-size: 12px; color: var(--muted); }
+    main { flex: 1; min-width: 0; padding: 20px 16px; max-width: 1100px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+    h2 { font-size: 19px; color: var(--primary-strong); margin-bottom: 4px; }
+    h3 { font-size: 15px; margin-bottom: 10px; }
+    .sub { color: var(--muted); margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select, textarea { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; width: 100%; }
+    textarea { min-height: 70px; resize: vertical; }
+    input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .ctx { font-size: 13px; background: var(--soft); border-radius: 6px; padding: 8px 10px; margin-top: 10px; min-height: 20px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn { font: inherit; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--primary-strong); }
+    .btn-small { padding: 4px 9px; font-size: 12px; }
+    .msg { padding: 10px 12px; border-radius: 6px; margin-top: 12px; font-size: 13px; }
+    .msg ul { padding-left: 18px; }
+    .msg-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .msg-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .msg-err { background: var(--err-bg); color: var(--err-fg); }
+    .msg-info { background: var(--info-bg); color: var(--info-fg); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--soft); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.nowrap { white-space: nowrap; }
+    .empty { color: var(--muted); padding: 12px 0; }
+    code, pre { font-family: Consolas, monospace; font-size: 12px; }
+    pre { background: var(--soft); border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+        .layout { flex-direction: column; }
+        nav.side { width: 100%; display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 0; }
+        nav.side button { width: auto; white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; gap: 6px; }
+        nav.side button[aria-current="page"] { border-bottom-color: var(--primary); }
+    }
+</style>
+</head>
+<body>
+<header class="top">
+    <div>
+        <h1>Registrador de Testing · v2</h1>
+        <div class="meta" id="meta-datos">Cargando datos…</div>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="index.html">Plataforma</a>
+        <a href="manual.html#registrador">Manual</a>
+    </div>
+</header>
+
+<div class="layout">
+    <nav class="side" aria-label="Secciones">
+        <button type="button" data-seccion="ronda" aria-current="page">Ronda</button>
+        <button type="button" data-seccion="ejecucion">Ejecución <span class="count" id="n-ejecucion">0</span></button>
+        <button type="button" data-seccion="reprueba">Reprueba <span class="count" id="n-reprueba">0</span></button>
+        <button type="button" data-seccion="nuevos">Hallazgo nuevo <span class="count" id="n-nuevos">0</span></button>
+        <button type="button" data-seccion="exportar">Exportar</button>
+    </nav>
+
+    <main>
+        <div id="error-carga" class="msg msg-err hidden"></div>
+
+        <!-- RONDA -->
+        <section id="sec-ronda">
+            <div class="card">
+                <h2>Ronda de pruebas</h2>
+                <p class="sub">Elige la iteración. Si ya existe en los datos, los registros se agregan a ella; si es nueva, completa su ficha.</p>
+                <div class="grid">
+                    <label>Iteración
+                        <input id="r-id" list="lista-iteraciones" placeholder="IT-02" autocomplete="off">
+                        <span class="hint" id="r-estado"></span>
+                    </label>
+                    <label>Fecha <input id="r-fecha" type="date"></label>
+                    <label>Sistema
+                        <select id="r-sistema"><option>MedFull Offline</option></select>
+                    </label>
+                    <label>Versión <input id="r-version" placeholder="v1.0"></label>
+                    <label>Ambiente <input id="r-ambiente" value="Azure Static Web Apps (QA)"></label>
+                    <label>Cuenta <input id="r-cuenta" placeholder="Cuenta de prueba"></label>
+                    <label>Modo
+                        <select id="r-modo"><option>Lectura</option><option>Escritura</option><option selected>Lectura y escritura</option></select>
+                    </label>
+                    <label class="full">Alcance <textarea id="r-alcance" placeholder="Qué se prueba en esta ronda y con qué datos"></textarea></label>
+                    <label class="full">Resumen <textarea id="r-resumen" placeholder="Se completa al cerrar la ronda"></textarea></label>
+                </div>
+                <div class="actions"><button type="button" class="btn btn-primary" id="r-guardar">Guardar ronda</button></div>
+                <div id="r-msg"></div>
+            </div>
+        </section>
+
+        <!-- EJECUCION -->
+        <section id="sec-ejecucion" class="hidden">
+            <div class="card">
+                <h2>Ejecución de casos</h2>
+                <p class="sub">Una fila por caso ejecutado en la ronda.</p>
+                <div class="grid">
+                    <label>Caso <input id="e-caso" list="lista-casos" placeholder="CP-001" autocomplete="off"></label>
+                    <label>Resultado <select id="e-resultado"></select></label>
+                    <label>Hallazgos <input id="e-hallazgos" placeholder="OFF-HAL-001, OFF-HAL-004"><span class="hint">Separados por coma; pueden ser hallazgos nuevos de esta ronda.</span></label>
+                    <label class="full">Evidencias <input id="e-evidencias" placeholder="EV-IT01-CP001-01_Pantalla.png"><span class="hint">Nombres de archivo de la carpeta itNN, separados por coma.</span></label>
+                    <label class="full">Nota <textarea id="e-nota" placeholder="Qué se hizo y qué se observó"></textarea></label>
+                </div>
+                <div class="ctx" id="e-ctx"></div>
+                <div class="actions"><button type="button" class="btn btn-primary" id="e-agregar">Agregar ejecución</button></div>
+                <div id="e-msg"></div>
+            </div>
+            <div class="card"><h3>Pendientes de exportar</h3><div class="table-wrap" id="e-tabla"></div></div>
+        </section>
+
+        <!-- REPRUEBA -->
+        <section id="sec-reprueba" class="hidden">
+            <div class="card">
+                <h2>Reprueba de hallazgos</h2>
+                <p class="sub">Se agrega como «IT-NN (dd/mm/aaaa): Resultado: nota» al historial del hallazgo. «Corregido» lo cierra y «Reaparece» lo vuelve a abrir.</p>
+                <div class="grid">
+                    <label>Hallazgo <input id="p-hallazgo" list="lista-hallazgos" placeholder="OFF-HAL-001" autocomplete="off"></label>
+                    <label>Caso (opcional) <input id="p-caso" list="lista-casos" placeholder="CP-001" autocomplete="off"></label>
+                    <label>Resultado <select id="p-resultado"></select></label>
+                    <label class="full">Evidencias <input id="p-evidencias" placeholder="EV-IT01-OFF-HAL-001-01_titulo_sin_traducir.png"></label>
+                    <label class="full">Nota <textarea id="p-nota" placeholder="Qué se hizo y qué se observó"></textarea></label>
+                </div>
+                <div class="ctx" id="p-ctx"></div>
+                <div class="actions"><button type="button" class="btn btn-primary" id="p-agregar">Agregar reprueba</button></div>
+                <div id="p-msg"></div>
+            </div>
+            <div class="card"><h3>Pendientes de exportar</h3><div class="table-wrap" id="p-tabla"></div></div>
+        </section>
+
+        <!-- HALLAZGO NUEVO -->
+        <section id="sec-nuevos" class="hidden">
+            <div class="card">
+                <h2>Hallazgo nuevo</h2>
+                <p class="sub">Antes de crear uno, busca si ya existe (escribe parte del título en el campo de abajo).</p>
+                <label style="margin-bottom:12px;">Buscar duplicados <input id="n-buscar" placeholder="pantalla, mensaje o endpoint"></label>
+                <div class="ctx" id="n-duplicados"></div>
+                <div class="grid" style="margin-top:14px;">
+                    <label>ID <input id="n-id" readonly><span class="hint">Siguiente número libre; nunca se reutiliza.</span></label>
+                    <label>Sistema <select id="n-sistema"><option>MedFull Offline</option></select></label>
+                    <label>Módulo <input id="n-modulo" list="lista-modulos" placeholder="Login"></label>
+                    <label>Tipo <select id="n-tipo"><option>Defecto</option><option>Documentación</option><option>Observación</option></select></label>
+                    <label>Severidad <select id="n-severidad"><option>Crítica</option><option selected>Normal</option><option>Menor</option><option>Trivial</option></select></label>
+                    <label>Prioridad <select id="n-prioridad"><option value=""></option><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+                    <label>Estado <select id="n-estado"><option>Abierto</option><option>Por confirmar</option></select></label>
+                    <label>Casos <input id="n-casos" placeholder="CP-001"></label>
+                    <label>Sección del manual <input id="n-seccion" placeholder="1"></label>
+                    <label class="full">Título <input id="n-titulo" placeholder="Módulo: qué falla, en pocas palabras"></label>
+                    <label class="full">Descripción <textarea id="n-descripcion" placeholder="Pasos, resultado esperado y resultado observado"></textarea></label>
+                    <label class="full">Acción sugerida <input id="n-accion"></label>
+                    <label class="full">Evidencias <input id="n-evidencias" placeholder="EV-IT01-OFF-HAL-001-01_Error.png"></label>
+                </div>
+                <div class="actions"><button type="button" class="btn btn-primary" id="n-agregar">Agregar hallazgo</button></div>
+                <div id="n-msg"></div>
+            </div>
+            <div class="card"><h3>Pendientes de exportar</h3><div class="table-wrap" id="n-tabla"></div></div>
+        </section>
+
+        <!-- EXPORTAR -->
+        <section id="sec-exportar" class="hidden">
+            <div class="card">
+                <h2>Exportar</h2>
+                <p class="sub">Descarga los archivos de trabajo de la ronda y fusiónalos con los datos.</p>
+                <div id="x-resumen"></div>
+                <div class="actions" id="x-botones"></div>
+                <h3 style="margin-top:18px;">Después de descargar</h3>
+                <ol style="padding-left:20px;">
+                    <li>Guarda las evidencias en <code id="x-carpeta">datos/itNN/</code>.</li>
+                    <li>Copia las filas de los CSV descargados en los CSV de <code>datos/</code>: <code>iteracion_*.csv</code> → <code>iteraciones.csv</code>; <code>ejecucion_*.csv</code> → <code>ejecucion.csv</code>; <code>hallazgos_nuevos_*.csv</code> → <code>hallazgos.csv</code>; y aplica <code>reprueba_hallazgos_*.csv</code> en <code>nota_estado</code> y <code>estado</code> del hallazgo.</li>
+                    <li>Desde la carpeta de la plataforma actualiza el panel:</li>
+                </ol>
+                <pre id="x-comandos"></pre>
+                <p class="hint">El primer comando valida y muestra los cambios sin escribir; el segundo copia las evidencias nuevas y actualiza <code>js/datos.js</code>.</p>
+                <div class="actions"><button type="button" class="btn" id="x-vaciar">Vaciar borrador</button></div>
+                <div id="x-msg"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<datalist id="lista-iteraciones"></datalist>
+<datalist id="lista-casos"></datalist>
+<datalist id="lista-hallazgos"></datalist>
+<datalist id="lista-modulos"></datalist>
+
+<!-- Read-only source: generated from datos/*.csv. This page never writes it. -->
+<script src="js/datos.js?v=20261222161751"></script>
+<script>
+'use strict';
+// The Registrador collects one round's results and downloads them as working CSVs.
+// Those rows are copied into datos/*.csv; this page never writes them.
+
+const RESULTADOS_CASO = ['Pasa', 'Pasa con observaciones', 'Parcial', 'Falla', 'Bloqueado', 'No ejecutado', 'Fuera de alcance'];
+const RESULTADOS_REPRUEBA = ['Persiste', 'Cambió', 'Corregido', 'No se reproduce', 'Reaparece', 'No probado', 'Por revisar'];
+const COLUMNAS = {
+    iteracion: ['id', 'fecha', 'sistema', 'version', 'ambiente', 'cuenta', 'alcance', 'modo', 'informe_original', 'resumen'],
+    ejecucion: ['iteracion', 'caso', 'resultado', 'hallazgos', 'evidencias', 'nota'],
+    reprueba: ['hallazgo', 'caso', 'resultado_reprueba', 'evidencias', 'nota'],
+    nuevos: ['id', 'titulo', 'descripcion', 'tipo', 'severidad', 'prioridad', 'estado', 'nota_estado', 'sistema', 'modulo',
+             'seccion_manual', 'ilustracion_manual', 'manual_dice', 'aplicacion_muestra', 'accion_sugerida',
+             'caracteristica_calidad', 'detectado_en', 'casos', 'evidencias', 'id_anterior']
+};
+// Mismas validaciones de datos personales que el resto de la plataforma, más tokens de acceso.
+const DATOS_PERSONALES = [
+    [/[\w.+-]+@[\w-]+\.[\w.]+/, 'un correo'],
+    [/\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/, 'un RUT'],
+    [/contrase(ñ|n)a\s*[:=]\s*(?![REDACTADO])\S+/i, 'una contraseña'],
+    [/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|access_token=(?![REDACTADO])[^&\s"]+/, 'un token']
+];
+const CLAVE_BORRADOR = 'registrador.v2.borrador';
+
+const D = (typeof DATOS !== 'undefined') ? DATOS : null;
+let borrador = { ronda: null, ejecucion: [], reprueba: [], nuevos: [] };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lista = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+const numId = id => parseInt(String(id).replace(/\D/g, ''), 10) || 0;
+
+// ---------------------------------------------------------------- storage (per-browser draft only)
+function guardarBorrador() {
+    try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(borrador)); } catch (e) { /* draft stays in memory */ }
+    actualizarContadores();
+}
+function cargarBorrador() {
+    try {
+        const b = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || 'null');
+        if (b && Array.isArray(b.ejecucion)) borrador = Object.assign({ ronda: null, ejecucion: [], reprueba: [], nuevos: [] }, b);
+    } catch (e) { /* no stored draft */ }
+}
+
+// ---------------------------------------------------------------- lookups
+const casoPorId = id => D.casos.find(c => c.id === id);
+const hallazgoPorId = id => D.hallazgos.find(h => h.id === id) || borrador.nuevos.find(h => h.id === id);
+const iteracionExiste = id => D.iteraciones.some(i => i.id === id);
+function ultimaEjecucion(caso) {
+    const filas = D.ejecucion.filter(e => e.caso === caso);
+    return filas.sort((a, b) => numId(a.iteracion) - numId(b.iteracion)).pop();
+}
+function siguienteHallazgo() {
+    const max = Math.max(0, ...D.hallazgos.map(h => numId(h.id)), ...borrador.nuevos.map(h => numId(h.id)));
+    return 'OFF-HAL-' + String(max + 1).padStart(3, '0');
+}
+function siguienteIteracion() {
+    return 'IT-' + String(Math.max(0, ...D.iteraciones.map(i => numId(i.id))) + 1).padStart(2, '0');
+}
+const rondaId = () => borrador.ronda && borrador.ronda.id;
+const carpeta = () => rondaId() ? 'it' + rondaId().slice(3) : 'itNN';
+
+// ---------------------------------------------------------------- validation
+function revisarPrivacidad(campos, errores) {
+    Object.entries(campos).forEach(([nombre, valor]) => {
+        DATOS_PERSONALES.forEach(([re, tipo]) => {
+            if (re.test(valor || '')) errores.push(`«${nombre}» parece contener ${tipo}: reemplázalo por [REDACTADO].`);
+        });
+    });
+}
+function revisarEvidencias(valor, avisos) {
+    const prefijo = rondaId() ? `EV-${rondaId().replace('-', '')}-` : 'EV-IT';
+    lista(valor).forEach(f => {
+        const nombre = f.replace(/^it\d{2}\//, '');
+        if (!nombre.startsWith(prefijo)) avisos.push(`«${nombre}» no sigue el formato ${prefijo}…; revisa el nombre.`);
+        if (/\s/.test(nombre)) avisos.push(`«${nombre}» tiene espacios; usa guiones bajos.`);
+    });
+}
+function mostrar(destino, errores, avisos, exito) {
+    const el = $(destino);
+    let html = '';
+    if (errores.length) html += `<div class="msg msg-err"><strong>No se agregó:</strong><ul>${errores.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+    if (avisos && avisos.length) html += `<div class="msg msg-warn"><ul>${avisos.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+    if (!errores.length && exito) html += `<div class="msg msg-ok">${esc(exito)}</div>`;
+    el.innerHTML = html;
+}
+function exigirRonda(errores) {
+    if (!rondaId()) errores.push('Primero guarda la ronda (sección Ronda).');
+}
+
+// ---------------------------------------------------------------- ronda
+function cargarFormularioRonda() {
+    const r = borrador.ronda;
+    $('r-id').value = r ? r.id : siguienteIteracion();
+    $('r-fecha').value = r ? r.fecha : new Date().toISOString().slice(0, 10);
+    ['sistema', 'version', 'ambiente', 'cuenta', 'modo', 'alcance', 'resumen'].forEach(k => { if (r && r[k] != null) $('r-' + k).value = r[k]; });
+    estadoRonda();
+}
+function estadoRonda() {
+    const id = $('r-id').value.trim();
+    const existe = iteracionExiste(id);
+    const it = existe ? D.iteraciones.find(i => i.id === id) : null;
+    $('r-estado').textContent = existe ? `${id} ya existe (${it.fecha}): los registros se agregarán a ella.` : 'Iteración nueva.';
+    ['r-fecha', 'r-sistema', 'r-version', 'r-ambiente', 'r-cuenta', 'r-modo', 'r-alcance', 'r-resumen'].forEach(k => { $(k).disabled = existe; });
+    if (it) {
+        $('r-fecha').value = it.fecha; $('r-sistema').value = it.sistema; $('r-version').value = it.version;
+        $('r-ambiente').value = it.ambiente; $('r-cuenta').value = it.cuenta; $('r-modo').value = it.modo || 'Lectura';
+        $('r-alcance').value = it.alcance; $('r-resumen').value = it.resumen;
+    }
+}
+function guardarRonda() {
+    const errores = [];
+    const id = $('r-id').value.trim();
+    if (!/^IT-\d{2}$/.test(id)) errores.push('La iteración debe tener el formato IT-NN (por ejemplo IT-02).');
+    const existe = iteracionExiste(id);
+    const ronda = { id, existe, fecha: $('r-fecha').value, sistema: $('r-sistema').value, version: $('r-version').value.trim(),
+        ambiente: $('r-ambiente').value.trim(), cuenta: $('r-cuenta').value.trim(), modo: $('r-modo').value,
+        alcance: $('r-alcance').value.trim(), resumen: $('r-resumen').value.trim() };
+    if (!existe && !ronda.fecha) errores.push('Indica la fecha.');
+    if (!existe) revisarPrivacidad({ Cuenta: ronda.cuenta, Alcance: ronda.alcance, Resumen: ronda.resumen }, errores);
+    const pendientes = borrador.ejecucion.length + borrador.reprueba.length + borrador.nuevos.length;
+    if (!errores.length && rondaId() && rondaId() !== id && pendientes) {
+        errores.push(`Hay ${pendientes} registros pendientes de ${rondaId()}. Expórtalos o vacía el borrador antes de cambiar de iteración.`);
+    }
+    if (!errores.length) { borrador.ronda = ronda; guardarBorrador(); actualizarExportar(); }
+    mostrar('r-msg', errores, [], `Ronda ${id} guardada${existe ? ' (existente)' : ''}.`);
+}
+
+// ---------------------------------------------------------------- ejecucion
+function contextoCaso() {
+    const c = casoPorId($('e-caso').value.trim());
+    if (!c) { $('e-ctx').textContent = ''; return; }
+    const u = ultimaEjecucion(c.id);
+    $('e-ctx').innerHTML = `<strong>${esc(c.id)}</strong> · ${esc(c.titulo)} · ${esc(c.sistema)} / ${esc(c.modulo)}<br>` +
+        `Esperado: ${esc(c.resultado_esperado || '—')}<br>Último resultado: ${u ? `${esc(u.resultado)} (${esc(u.iteracion)})` : 'sin ejecuciones'}`;
+}
+function agregarEjecucion() {
+    const errores = [], avisos = [];
+    exigirRonda(errores);
+    const fila = { iteracion: rondaId() || '', caso: $('e-caso').value.trim().toUpperCase(), resultado: $('e-resultado').value,
+        hallazgos: lista($('e-hallazgos').value.toUpperCase()).join(', '), evidencias: lista($('e-evidencias').value).join(', '), nota: $('e-nota').value.trim() };
+    if (!casoPorId(fila.caso)) errores.push(`El caso «${fila.caso || '(vacío)'}» no existe.`);
+    lista(fila.hallazgos).forEach(h => { if (!hallazgoPorId(h)) errores.push(`El hallazgo «${h}» no existe ni está pendiente.`); });
+    if (borrador.ejecucion.some(e => e.caso === fila.caso)) errores.push(`${fila.caso} ya está pendiente en esta ronda; quítalo o edítalo.`);
+    if (rondaId() && D.ejecucion.some(e => e.iteracion === rondaId() && e.caso === fila.caso)) avisos.push(`${fila.caso} ya tiene resultado en ${rondaId()}; la fusión lo omitirá.`);
+    if (['Falla', 'Parcial', 'Pasa con observaciones'].includes(fila.resultado) && !fila.hallazgos) avisos.push('El resultado indica un problema pero no hay hallazgos asociados.');
+    if (!fila.nota) avisos.push('Sin nota: describe qué se hizo y qué se observó.');
+    revisarEvidencias(fila.evidencias, avisos);
+    revisarPrivacidad({ Nota: fila.nota }, errores);
+    if (!errores.length) {
+        borrador.ejecucion.push(fila); guardarBorrador(); limpiar(['e-caso', 'e-hallazgos', 'e-evidencias', 'e-nota']); contextoCaso(); pintarTablas();
+    }
+    mostrar('e-msg', errores, avisos, `${fila.caso} agregado.`);
+}
+
+// ---------------------------------------------------------------- reprueba
+function contextoHallazgo() {
+    const h = hallazgoPorId($('p-hallazgo').value.trim().toUpperCase());
+    if (!h) { $('p-ctx').textContent = ''; return; }
+    const segmentos = String(h.nota_estado || '').split(/(?=IT-\d{2} \()/).filter(s => s.trim());
+    $('p-ctx').innerHTML = `<strong>${esc(h.id)}</strong> · ${esc(h.titulo)}<br>${esc(h.severidad || '—')} · ${esc(h.estado)} · ${esc(h.sistema)} / ${esc(h.modulo)} · casos ${esc(h.casos || '—')}` +
+        (segmentos.length ? `<br>Última nota: ${esc(segmentos[segmentos.length - 1].slice(0, 400))}` : '');
+}
+function agregarReprueba() {
+    const errores = [], avisos = [];
+    exigirRonda(errores);
+    const fila = { hallazgo: $('p-hallazgo').value.trim().toUpperCase(), caso: $('p-caso').value.trim().toUpperCase(),
+        resultado_reprueba: $('p-resultado').value, evidencias: lista($('p-evidencias').value).join(', '), nota: $('p-nota').value.trim() };
+    const h = D.hallazgos.find(x => x.id === fila.hallazgo);
+    if (!h) errores.push(`El hallazgo «${fila.hallazgo || '(vacío)'}» no existe en los datos.`);
+    if (fila.caso && !casoPorId(fila.caso)) errores.push(`El caso «${fila.caso}» no existe.`);
+    if (!fila.nota) errores.push('La nota es obligatoria: es el registro de lo que se observó.');
+    if (h && rondaId() && String(h.nota_estado).includes(rondaId() + ' (')) avisos.push(`${h.id} ya tiene una reprueba de ${rondaId()}; la fusión la omitirá.`);
+    if (h && fila.resultado_reprueba === 'Reaparece' && h.estado !== 'Corregido') avisos.push(`«Reaparece» se usa para hallazgos corregidos; ${h.id} está ${h.estado}.`);
+    if (h && fila.resultado_reprueba === 'Corregido' && !fila.evidencias) avisos.push('Para cerrar un hallazgo conviene adjuntar evidencia.');
+    const otros = borrador.reprueba.filter(r => r.hallazgo === fila.hallazgo).map(r => r.resultado_reprueba);
+    const cierra = new Set([...otros, fila.resultado_reprueba].filter(x => x === 'Corregido' || x === 'Reaparece'));
+    if (cierra.size > 1) errores.push(`${fila.hallazgo} quedaría con resultados contradictorios (Corregido y Reaparece).`);
+    revisarEvidencias(fila.evidencias, avisos);
+    revisarPrivacidad({ Nota: fila.nota }, errores);
+    if (!errores.length) {
+        borrador.reprueba.push(fila); guardarBorrador(); limpiar(['p-hallazgo', 'p-caso', 'p-evidencias', 'p-nota']); contextoHallazgo(); pintarTablas();
+    }
+    mostrar('p-msg', errores, avisos, `${fila.hallazgo} agregado.`);
+}
+
+// ---------------------------------------------------------------- hallazgo nuevo
+function buscarDuplicados() {
+    const q = $('n-buscar').value.trim().toLowerCase();
+    if (q.length < 3) { $('n-duplicados').textContent = 'Escribe al menos 3 letras.'; return; }
+    const hits = D.hallazgos.filter(h => (h.titulo + ' ' + h.descripcion).toLowerCase().includes(q)).slice(0, 8);
+    $('n-duplicados').innerHTML = hits.length
+        ? hits.map(h => `<div><strong>${esc(h.id)}</strong> (${esc(h.estado)}) ${esc(h.titulo)}</div>`).join('')
+        : 'Sin coincidencias.';
+}
+function agregarNuevo() {
+    const errores = [], avisos = [];
+    exigirRonda(errores);
+    const v = k => $('n-' + k).value.trim();
+    const fila = Object.fromEntries(COLUMNAS.nuevos.map(c => [c, '']));
+    Object.assign(fila, { id: siguienteHallazgo(), titulo: v('titulo'), descripcion: v('descripcion'), tipo: v('tipo'), severidad: v('severidad'),
+        prioridad: v('prioridad'), estado: v('estado'), sistema: v('sistema'), modulo: v('modulo'), seccion_manual: v('seccion'),
+        accion_sugerida: v('accion'), detectado_en: rondaId() || '', casos: lista(v('casos').toUpperCase()).join(', '), evidencias: lista(v('evidencias')).join(', ') });
+    if (!fila.titulo) errores.push('El título es obligatorio.');
+    if (!fila.modulo) errores.push('El módulo es obligatorio.');
+    if (!fila.descripcion) avisos.push('Sin descripción: incluye pasos, resultado esperado y observado.');
+    lista(fila.casos).forEach(c => { if (!casoPorId(c)) errores.push(`El caso «${c}» no existe.`); });
+    if (D.hallazgos.some(h => h.titulo.trim().toLowerCase() === fila.titulo.toLowerCase())) errores.push('Ya existe un hallazgo con ese mismo título; repruébalo en vez de crear otro.');
+    revisarEvidencias(fila.evidencias, avisos);
+    revisarPrivacidad({ Título: fila.titulo, Descripción: fila.descripcion, 'Acción sugerida': fila.accion_sugerida }, errores);
+    if (!errores.length) {
+        borrador.nuevos.push(fila); guardarBorrador();
+        limpiar(['n-titulo', 'n-descripcion', 'n-casos', 'n-seccion', 'n-accion', 'n-evidencias']);
+        $('n-id').value = siguienteHallazgo(); pintarTablas();
+    }
+    mostrar('n-msg', errores, avisos, `${fila.id} agregado. Úsalo en Ejecución para asociarlo a un caso.`);
+}
+
+// ---------------------------------------------------------------- pending tables
+function pintarTabla(destino, filas, columnas, tipo) {
+    if (!filas.length) { $(destino).innerHTML = '<div class="empty">Nada pendiente.</div>'; return; }
+    $(destino).innerHTML = `<table><thead><tr>${columnas.map(c => `<th>${esc(c[1])}</th>`).join('')}<th></th></tr></thead><tbody>` +
+        filas.map((f, i) => `<tr>${columnas.map(c => `<td${c[2] ? ' class="nowrap"' : ''}>${esc(f[c[0]])}</td>`).join('')}` +
+            `<td class="nowrap"><button type="button" class="btn btn-small" data-editar="${tipo}" data-i="${i}">Editar</button> ` +
+            `<button type="button" class="btn btn-small" data-quitar="${tipo}" data-i="${i}">Quitar</button></td></tr>`).join('') + '</tbody></table>';
+}
+function pintarTablas() {
+    pintarTabla('e-tabla', borrador.ejecucion, [['caso', 'Caso', 1], ['resultado', 'Resultado', 1], ['hallazgos', 'Hallazgos'], ['evidencias', 'Evidencias'], ['nota', 'Nota']], 'ejecucion');
+    pintarTabla('p-tabla', borrador.reprueba, [['hallazgo', 'Hallazgo', 1], ['caso', 'Caso', 1], ['resultado_reprueba', 'Resultado', 1], ['evidencias', 'Evidencias'], ['nota', 'Nota']], 'reprueba');
+    pintarTabla('n-tabla', borrador.nuevos, [['id', 'ID', 1], ['titulo', 'Título'], ['severidad', 'Severidad', 1], ['modulo', 'Módulo'], ['casos', 'Casos']], 'nuevos');
+    actualizarExportar();
+}
+function quitar(tipo, i, editar) {
+    const fila = borrador[tipo][i];
+    if (tipo === 'nuevos' && !editar) {
+        const usado = [...borrador.ejecucion.map(e => e.hallazgos), ...borrador.reprueba.map(r => r.hallazgo)].join(',').includes(fila.id);
+        if (usado) { alert(`${fila.id} está asociado a una ejecución pendiente; quita esa asociación primero.`); return; }
+        if (i !== borrador.nuevos.length - 1) { alert('Solo se puede quitar el último hallazgo nuevo, para no dejar huecos en la numeración.'); return; }
+    }
+    borrador[tipo].splice(i, 1);
+    if (editar) {
+        const mapa = {
+            ejecucion: { 'e-caso': 'caso', 'e-resultado': 'resultado', 'e-hallazgos': 'hallazgos', 'e-evidencias': 'evidencias', 'e-nota': 'nota' },
+            reprueba: { 'p-hallazgo': 'hallazgo', 'p-caso': 'caso', 'p-resultado': 'resultado_reprueba', 'p-evidencias': 'evidencias', 'p-nota': 'nota' },
+            nuevos: { 'n-titulo': 'titulo', 'n-descripcion': 'descripcion', 'n-tipo': 'tipo', 'n-severidad': 'severidad', 'n-prioridad': 'prioridad',
+                'n-estado': 'estado', 'n-sistema': 'sistema', 'n-modulo': 'modulo', 'n-seccion': 'seccion_manual', 'n-accion': 'accion_sugerida',
+                'n-casos': 'casos', 'n-evidencias': 'evidencias' }
+        }[tipo];
+        Object.entries(mapa).forEach(([campo, col]) => { $(campo).value = fila[col] || ''; });
+        if (tipo === 'nuevos') {
+            borrador.nuevos.splice(i, 0, fila); borrador.nuevos.splice(i, 1);
+            $('n-id').value = fila.id;
+        }
+        contextoCaso(); contextoHallazgo();
+    }
+    guardarBorrador(); pintarTablas();
+}
+
+// ---------------------------------------------------------------- export
+function csv(columnas, filas) {
+    const celda = v => { const s = String(v == null ? '' : v); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return '\uFEFF' + [columnas.join(';'), ...filas.map(f => columnas.map(c => celda(f[c])).join(';'))].join('\r\n') + '\r\n';
+}
+function archivos() {
+    const c = carpeta(), out = [];
+    const r = borrador.ronda;
+    if (r && !r.existe) {
+        out.push({ nombre: `iteracion_${c}.csv`, filas: [Object.assign({}, r, { informe_original: `${c}/ejecucion_${c}.csv` })], columnas: COLUMNAS.iteracion });
+    }
+    if (borrador.ejecucion.length) out.push({ nombre: `ejecucion_${c}.csv`, filas: borrador.ejecucion, columnas: COLUMNAS.ejecucion });
+    if (borrador.reprueba.length) out.push({ nombre: `reprueba_hallazgos_${c}.csv`, filas: borrador.reprueba, columnas: COLUMNAS.reprueba });
+    if (borrador.nuevos.length) out.push({ nombre: `hallazgos_nuevos_${c}.csv`, filas: borrador.nuevos, columnas: COLUMNAS.nuevos });
+    return out;
+}
+function descargar(a) {
+    const url = URL.createObjectURL(new Blob([csv(a.columnas, a.filas)], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = a.nombre; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function actualizarExportar() {
+    const lista_ = archivos();
+    const id = rondaId() || 'IT-NN';
+    $('x-carpeta').textContent = `datos/${carpeta()}/`;
+    $('x-comandos').textContent = `python herramientas/actualizar_panel.py --revisar\npython herramientas/actualizar_panel.py`;
+    $('x-resumen').innerHTML = !rondaId()
+        ? '<div class="msg msg-warn">Primero guarda la ronda.</div>'
+        : `<div class="msg msg-info">${esc(id)}: ${borrador.ejecucion.length} ejecuciones, ${borrador.reprueba.length} repruebas, ${borrador.nuevos.length} hallazgos nuevos${borrador.ronda.existe ? '' : ' y la ficha de la ronda'}.</div>`;
+    $('x-botones').innerHTML = lista_.length && rondaId()
+        ? lista_.map((a, i) => `<button type="button" class="btn" data-descargar="${i}">${esc(a.nombre)}</button>`).join('') +
+          `<button type="button" class="btn btn-primary" data-descargar="todo">Descargar todo</button>`
+        : '';
+}
+function vaciar() {
+    const n = borrador.ejecucion.length + borrador.reprueba.length + borrador.nuevos.length;
+    if (n && !confirm(`Se borrarán ${n} registros pendientes de este navegador. ¿Ya los descargaste?`)) return;
+    borrador = { ronda: borrador.ronda, ejecucion: [], reprueba: [], nuevos: [] };
+    guardarBorrador(); pintarTablas(); $('n-id').value = siguienteHallazgo();
+    mostrar('x-msg', [], [], 'Borrador vacío. La ronda se mantiene.');
+}
+
+// ---------------------------------------------------------------- wiring
+function limpiar(ids) { ids.forEach(id => { $(id).value = ''; }); }
+function actualizarContadores() {
+    $('n-ejecucion').textContent = borrador.ejecucion.length;
+    $('n-reprueba').textContent = borrador.reprueba.length;
+    $('n-nuevos').textContent = borrador.nuevos.length;
+}
+function mostrarSeccion(nombre) {
+    document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'sec-' + nombre));
+    document.querySelectorAll('nav.side button').forEach(b => {
+        if (b.dataset.seccion === nombre) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (nombre === 'exportar') actualizarExportar();
+}
+function opciones(select, valores) { $(select).innerHTML = valores.map(v => `<option>${esc(v)}</option>`).join(''); }
+function datalist(id, items) { $(id).innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); }
+
+function iniciar() {
+    if (!D || !Array.isArray(D.casos)) {
+        const e = $('error-carga');
+        e.classList.remove('hidden');
+        e.textContent = 'No se pudo leer js/datos.js. Abre este archivo desde la carpeta de la plataforma (junto a index.html) y genera los datos con python herramientas/actualizar_panel.py.';
+        $('meta-datos').textContent = 'Sin datos';
+        return;
+    }
+    cargarBorrador();
+    $('meta-datos').textContent = `Datos: ${D.casos.length} casos · ${D.hallazgos.length} hallazgos · última iteración ${D.iteraciones.map(i => i.id).sort().pop()} (solo lectura)`;
+    opciones('e-resultado', RESULTADOS_CASO);
+    opciones('p-resultado', RESULTADOS_REPRUEBA);
+    datalist('lista-iteraciones', D.iteraciones.map(i => [i.id, `${i.fecha} · ${i.sistema}`]).reverse());
+    datalist('lista-casos', D.casos.map(c => [c.id, `${c.sistema} · ${c.titulo}`]));
+    const activos = new Set(['Abierto', 'Por confirmar']);
+    datalist('lista-hallazgos', [...D.hallazgos].sort((a, b) => activos.has(b.estado) - activos.has(a.estado))
+        .map(h => [h.id, `${h.estado} · ${h.titulo}`]));
+    datalist('lista-modulos', [...new Set(D.hallazgos.map(h => h.modulo).filter(Boolean))].sort().map(m => [m, '']));
+    cargarFormularioRonda();
+    $('n-id').value = siguienteHallazgo();
+
+    document.querySelectorAll('nav.side button').forEach(b => b.addEventListener('click', () => mostrarSeccion(b.dataset.seccion)));
+    $('r-id').addEventListener('input', estadoRonda);
+    $('r-guardar').addEventListener('click', guardarRonda);
+    $('e-caso').addEventListener('input', contextoCaso);
+    $('e-agregar').addEventListener('click', agregarEjecucion);
+    $('p-hallazgo').addEventListener('input', contextoHallazgo);
+    $('p-agregar').addEventListener('click', agregarReprueba);
+    $('n-buscar').addEventListener('input', buscarDuplicados);
+    $('n-agregar').addEventListener('click', agregarNuevo);
+    $('x-vaciar').addEventListener('click', vaciar);
+    document.addEventListener('click', ev => {
+        const t = ev.target.closest('button');
+        if (!t) return;
+        if (t.dataset.quitar) quitar(t.dataset.quitar, +t.dataset.i, false);
+        if (t.dataset.editar) { quitar(t.dataset.editar, +t.dataset.i, true); }
+        if (t.dataset.descargar) {
+            const lista_ = archivos();
+            const elegidos = t.dataset.descargar === 'todo' ? lista_ : [lista_[+t.dataset.descargar]];
+            elegidos.forEach((a, i) => setTimeout(() => descargar(a), i * 400));
+            mostrar('x-msg', [], [], `Descargado: ${elegidos.map(a => a.nombre).join(', ')}. Muévelos a ${carpeta()}/ y ejecuta los comandos.`);
+        }
+    });
+    actualizarContadores();
+    pintarTablas();
+}
+iniciar();
+</script>
+</body>
+</html>

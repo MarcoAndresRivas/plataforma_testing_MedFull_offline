@@ -1,0 +1,2 @@
+﻿hallazgo;caso;prueba;archivo;linea;proyecto;iteracion;fecha;resultado;detalle;comando
+OFF-HAL-009;CP-003;CP-003 [OFF-HAL-009] Con clave incorrecta avisa al usuario;modulos/acceso.spec.ts;7;;IT-01;2026-12-22;Falla;No se muestra ningún mensaje — Esperado: visible;"npx playwright test -g ""OFF-HAL-009"""
