@@ -7,11 +7,13 @@
     "instalar": "npm install",
     "test": "playwright test",
     "listar": "playwright test --list",
-    "reporte": "playwright show-report reporte"
+    "reporte": "playwright show-report reporte",
+    "preparar": "node preparar_app.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
     "@types/node": "^22.0.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "selfsigned": "^2.4.1"
   }
 }

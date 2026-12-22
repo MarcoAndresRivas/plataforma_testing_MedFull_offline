@@ -137,11 +137,9 @@
 - Identificadores de signos vitales distintos: se había usado el catálogo de producción en una prueba con el de desarrollo.
 - Cierre de la app ante errores de sincronización: solo ocurre en modo de desarrollo; instalada, reintenta.
 
-## 7. Orden sugerido para corregir la sincronización
-1. OFF-HAL-038, porque ya puede borrar datos en la versión recibida.
-2. OFF-HAL-019, 039, 040 y 043, para que suba todo.
-3. OFF-HAL-020, 041 y 044, para que un error no detenga ni duplique.
-4. Recién entonces, encender las subidas (OFF-HAL-006).
+## 7. Etapas acordadas con el equipo
+- **Etapa 1, ahora:** todo lo que no depende de las subidas. Incluye OFF-HAL-038 y OFF-HAL-042, porque la descarga ya está activa.
+- **Etapa 2, después:** OFF-HAL-006, 011, 019, 020, 039, 040, 041, 043 y 044. Las subidas están apagadas a propósito hasta contar con un ambiente de desarrollo. Encenderlas al final, cuando los demás estén corregidos.
 
 ## 8. Pendiente
 - Windows: instalador, actualización y PDF.

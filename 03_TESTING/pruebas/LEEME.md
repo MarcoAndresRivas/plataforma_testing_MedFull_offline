@@ -1,25 +1,52 @@
 # Pruebas automáticas — MedFull Offline
 
-Los scripts de la online abren una página web y no sirven aquí: esta es una app de escritorio. La suite usa Playwright para abrir la app Electron, con el mismo propósito que en la online: comprobar la pantalla real, guardar evidencias y servir de regresión. Una prueba `[OFF-HAL-xxx]` falla mientras el hallazgo siga abierto.
+Abren la app de escritorio, la usan como lo haría una persona y revisan la base del equipo, la del servidor local y los PDF. Una prueba `[OFF-HAL-xxx]` **falla mientras el defecto siga** y **pasa cuando está corregido**.
 
-## Estado
-4 pruebas. El 22/12/2026, en un Linux aislado y contra el simulador: 3 pasan y 1 falla, la que comprueba el aviso de clave incorrecta (defecto observado). **Falta ejecutarlas en Windows.** Ambiente y cuenta inventada: `simulador/LEEME.md`.
-
-## Requisitos
-1. Una **copia de trabajo** de la app fuera de OneDrive, por ejemplo `C:\dev\medfull-offline`. No se usa `01_APP`, porque la app escribe ahí su base de datos.
-2. En esa copia, las dependencias para Windows (el `node_modules` recibido es de macOS) y la app compilada, según el README del proyecto: Node 22.19.0, Python 3 y Visual Studio Build Tools.
-3. En **PowerShell**, en `plataforma_testing_offline\03_TESTING\pruebas`, una sola vez: `npm run instalar`
-
-## Ejecutar
+## Cuando llega una versión nueva
 En **PowerShell**, en `plataforma_testing_offline\03_TESTING\pruebas`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\ejecutar_pruebas.ps1 -Iteracion IT-01
+powershell -ExecutionPolicy Bypass -File .\ejecutar_pruebas.ps1 -Origen "C:\ruta\medfull-esachs-offline" -Iteracion IT-02
 ```
 
-Opciones: `-App "D:\otra\copia"` y `-Solo "OFF-HAL-001"`.
+Prepara una copia que solo habla con el servidor local, la compila y corre las pruebas. No modifica la carpeta de origen. La suite tarda unos 25 minutos, más la preparación.
+
+Después, en la carpeta `plataforma_testing_offline`, para que el resultado aparezca en la ficha de cada hallazgo:
+
+```powershell
+python herramientas/resumir_pruebas.py --iteracion IT-02 03_TESTING/pruebas/resultados/resultados.json
+python herramientas/actualizar_panel.py
+```
+
+Para repetir una sola: `-Solo "OFF-HAL-016"`, sin `-Origen`.
+
+## Requisitos
+- Node 22.13 o superior, y Python 3 con Visual Studio Build Tools (los necesita la app para compilar su base de datos).
+- .NET 6. Sin él, las pruebas de PDF se omiten.
+
+## Etapas
+| Etapa | Qué revisa | Cómo se corre |
+|---|---|---|
+| 1 | Todo lo que se corrige ahora: 16 pruebas, 13 ligadas a hallazgos | Por defecto |
+| 2 | Subidas al servidor: OFF-HAL-006, 019, 039 y 043 | Agregar `-Sincronizacion` |
+
+La etapa 2 espera a que exista un ambiente de desarrollo. La descarga (OFF-HAL-038) está en la etapa 1 porque funciona aunque las subidas estén apagadas.
+
+## Cómo leer un resultado
+- **Falla** con un mensaje normal: el defecto sigue.
+- **Falla** con «PREPARACIÓN»: no se llegó a comprobar, porque cambió una pantalla o falló un paso previo. No es un defecto; hay que mirar la captura y ajustar la prueba.
+- **Pasa**: lo que revisa esa prueba está corregido. Conviene mirarlo a mano antes de cerrar el hallazgo.
+
+## Cómo se validaron
+El 22/12/2026, en Linux:
+- Versión recibida (`dbea6d7`): las 17 ligadas a hallazgos fallan, cada una por su motivo; las otras 3 pasan.
+- Copia corregida para la prueba: las 16 de hallazgos graves pasan.
+
+**Falta correrlas en Windows.**
 
 ## Límites
-- **Escrituras:** la configuración recibida apunta a servidores `prod`. La suite corta las escrituras y falla si hubo alguna. La protección se activa justo después de abrir la app y **solo existe dentro de la suite**: al usar la app a mano no hay protección.
-- **Sin internet:** `sinRed` corta las peticiones de la app, pero el indicador Online/Offline usa el ping de Windows. Para probar ese indicador hay que desconectar el equipo.
-- **Versión de Playwright:** fijada en 1.56.1. Las más nuevas fallan con Electron 25, el que usa la app: la 1.66 no lo controla y la 1.60 no tapa datos en las capturas. No actualizarla sin probar.
+- OFF-HAL-012 comprueba que el botón se habilite, no el cierre completo.
+- Para llegar a documentos y PDF se cambia el estado de la atención en la base, mientras exista OFF-HAL-012.
+- El servidor local no reproduce las reglas del real (`simulador/LEEME.md`).
+- La app se abre solo si todas sus direcciones apuntan a este equipo.
+- Playwright está fijado en 1.56.1: las versiones más nuevas fallan con Electron 25.

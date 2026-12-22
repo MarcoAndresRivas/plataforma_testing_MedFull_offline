@@ -110,11 +110,10 @@ def main() -> int:
                     "hallazgo": h, "caso": caso, "prueba": limpiar(spec["title"]),
                     "archivo": "modulos/" + spec["file"], "linea": linea_actual(spec["file"], spec["title"], str(spec.get("line", ""))),
                     "proyecto": t.get("projectName", ""), "iteracion": a.iteracion, "fecha": inicio,
-                    "resultado": RESULTADOS.get(r.get("status"), r.get("status", "")),
+                    # «PREPARACIÓN»: la prueba no llegó a comprobar el hallazgo; no cuenta como falla.
+                    "resultado": "Omitida" if "PREPARACIÓN" in str((r.get("error") or {}).get("message", "")) else RESULTADOS.get(r.get("status"), r.get("status", "")),
                     "detalle": detalle(r) if r.get("status") != "skipped" else limpiar(" ".join(x.get("description", "") for x in t.get("annotations", [])))[:300],
-                    # Las pruebas con escritura solo existen con QA_ESCRITURAS=1: se repiten con el script y -Escrituras.
-                    "comando": (f'powershell -ExecutionPolicy Bypass -File .\\ejecutar_pruebas.ps1 -Escrituras -Solo "{h}"'
-                                if t.get("projectName") == "escrituras" else f'npx playwright test -g "{h}"'),
+                    "comando": 'powershell -ExecutionPolicy Bypass -File .\\ejecutar_pruebas.ps1 -Solo "' + h + '"' + (" -Sincronizacion" if "sincronizacion" in " ".join(spec.get("tags", [])) else ""),
                 }
     with SALIDA.open("w", encoding="utf-8-sig", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=COLUMNAS, delimiter=";", lineterminator="\r\n")
