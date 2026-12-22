@@ -5,5 +5,161 @@
     "CountryId": "08FF1D99-2E96-449B-AE79-800AD8023090",
     "Name": "Chile",
     "AlfaCode2": "CL"
-  }
+  },
+  "signosVitales": [
+    {
+      "VitalSignId": 2,
+      "Name": "Frecuencia cardiaca",
+      "ShortName": "Fr. Card (PPM)",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "PPM",
+      "Order": 3,
+      "Long": 2.0,
+      "LocaleAttributeName": "heartRate",
+      "IsImportant": true
+    },
+    {
+      "VitalSignId": 3,
+      "Name": "Estatura",
+      "ShortName": "Estatura (cm)",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "cm.",
+      "Order": 8,
+      "Long": 2.0,
+      "LocaleAttributeName": "height",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 4,
+      "Name": "Temperatura",
+      "ShortName": "Tª (°C)",
+      "RegexValidator": "^\\d+[\\.,]?\\d{0,3}$",
+      "Unit": "°C",
+      "Order": 4,
+      "Long": 2.0,
+      "LocaleAttributeName": "temperature",
+      "IsImportant": true
+    },
+    {
+      "VitalSignId": 5,
+      "Name": "Peso",
+      "ShortName": "Peso (kg)",
+      "RegexValidator": "^\\d+[\\.,]?\\d{0,3}$",
+      "Unit": "Kg.",
+      "Order": 7,
+      "Long": 2.0,
+      "LocaleAttributeName": "weight",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 6,
+      "Name": "Saturación",
+      "ShortName": "Saturación (%)",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "%",
+      "Order": 6,
+      "Long": 2.0,
+      "LocaleAttributeName": "saturation",
+      "IsImportant": true
+    },
+    {
+      "VitalSignId": 7,
+      "Name": "Frecuencia respiratoria",
+      "ShortName": "Fr. resp. (RPM)",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "rpm",
+      "Order": 5,
+      "Long": 2.0,
+      "LocaleAttributeName": "breathingFrequency",
+      "IsImportant": true
+    },
+    {
+      "VitalSignId": 8,
+      "Name": "Presión arterial",
+      "ShortName": "Presión (mmHg)",
+      "RegexValidator": "^(\\d+)[/-](\\d+)$",
+      "Unit": "mmHg",
+      "Order": 2,
+      "Long": 2.0,
+      "LocaleAttributeName": "bloodPressure",
+      "IsImportant": true
+    },
+    {
+      "VitalSignId": 9,
+      "Name": "Glasgow",
+      "ShortName": "Glasgow",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "ptos",
+      "Order": 9,
+      "Long": 2.0,
+      "LocaleAttributeName": "glasgow",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 10,
+      "Name": "Hemoglucotest ",
+      "ShortName": "HGT",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": " mg/dl",
+      "Order": 10,
+      "Long": 2.0,
+      "LocaleAttributeName": "HGT",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 11,
+      "Name": "EVA",
+      "ShortName": "EVA",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "unidad",
+      "Order": 11,
+      "Long": 2.0,
+      "LocaleAttributeName": "EVA",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 12,
+      "Name": "Hora",
+      "ShortName": "Hora",
+      "RegexValidator": "^(?:[01]?[0-9]|2[0-3]):[0-5][0-9]$",
+      "Unit": "hr",
+      "Order": 1,
+      "Long": 2.0,
+      "LocaleAttributeName": "time",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 15,
+      "Name": "FiO2",
+      "ShortName": "FiO2",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "opción",
+      "Order": 12,
+      "Long": 6.0,
+      "LocaleAttributeName": "fio2",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 16,
+      "Name": "Estado Conciencia",
+      "ShortName": "Conciencia",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "opción",
+      "Order": 13,
+      "Long": 6.0,
+      "LocaleAttributeName": "awareness",
+      "IsImportant": false
+    },
+    {
+      "VitalSignId": 17,
+      "Name": "Escala AVDN",
+      "ShortName": "AVDN",
+      "RegexValidator": "^(\\d+)$",
+      "Unit": "opción",
+      "Order": 14,
+      "Long": 6.0,
+      "LocaleAttributeName": "avdn",
+      "IsImportant": false
+    }
+  ]
 }

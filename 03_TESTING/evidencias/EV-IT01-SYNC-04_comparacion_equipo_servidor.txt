@@ -1,0 +1,24 @@
+EV-IT01-SYNC-04 · Comparación entre el equipo y el servidor local con base de datos
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · datos inventados
+
+A. Versión recibida. Atención que ya estaba en el servidor, se descarga y se completa en el equipo
+  Antes de reiniciar : estado 8, motivo «PRUEBA QA…», alergias «PRUEBA QA», tipo de atención 1
+  12 s tras reiniciar: estado 3, motivo vacío, alergias vacías, tipo de atención vacío
+  Subidas en todo el proceso: 0
+
+B. Copia con subidas encendidas. Se crea, sube y luego se completa
+  Equipo  : estado 8, con motivo, anamnesis, examen, procedimientos, indicaciones y alergias
+  Servidor: estado 3, todo vacío
+  12 s tras reiniciar, el equipo queda igual al servidor: estado 3, todo vacío
+  Si el servidor omite los campos vacíos en vez de enviarlos en null: el texto queda, pero el estado vuelve a 3
+
+C. Copia con subidas encendidas. Se completa sin conexión y sube después
+  Todos los campos de la atención y la admisión iguales; 11 de 11 signos vitales. Solo cambia el folio, que asigna el servidor.
+
+D. Otros
+  14 atenciones en el servidor -> 10 en el equipo, con una sola petición
+  Respuesta perdida después de guardar -> dos atenciones iguales en el servidor (folios 5001 y 5002)
+  Atención creada por paramédico, sin médico asignado -> la admisión sube, la atención no (45 s de espera y reinicio)
+  Paciente rechazado (422) -> 4 de 4 envíos son del mismo paciente; al quitar el rechazo suben los dos
+  Archivo adjunto con atención sincronizada y dirección configurada -> «No medicalcare found for file to sync»; 0 archivos en el servidor
+  Paciente registrado sin conexión que ya existe en el servidor -> dos fichas con el mismo RUT y error UNIQUE constraint failed: User.UserId

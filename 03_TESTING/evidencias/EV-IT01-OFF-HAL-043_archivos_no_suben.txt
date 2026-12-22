@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-043_archivos_no_suben
+Los archivos adjuntos nunca llegan al servidor
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · servidor local con base de datos y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+Con la dirección configurada y la atención sincronizada, el archivo tampoco sube. Se guarda con el identificador del servidor y la subida lo busca con el del equipo: «No medicalcare found for file to sync». Probado en la copia con las subidas encendidas.
+
+Por qué importa
+Los documentos firmados quedarían solo en el equipo. Agregar la dirección (OFF-HAL-011) no basta.
+
+Quién corrige
+Interfaz y Sincronización
+
+Qué hacer
+Guardar el archivo con el Id local de la atención (store/medicalCare.ts). También resuelve OFF-HAL-022.
+
+Criterio de cierre
+Un archivo adjunto aparece en el servidor.
+
+Falta confirmar
+Comportamiento con el servidor real y en Windows.
+
+Datos comparados: EV-IT01-SYNC-04_comparacion_equipo_servidor.txt

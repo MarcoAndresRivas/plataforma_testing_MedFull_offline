@@ -10,7 +10,7 @@ IT-01;CP-008;Pasa;;../evidencias/EV-IT01-ATENCION-01_rut_invalido.png;
 IT-01;CP-009;Falla;OFF-HAL-007;../evidencias/EV-IT01-SYNC-02_paciente_offline_no_aparece.png;
 IT-01;CP-010;Pasa con observaciones;OFF-HAL-008, OFF-HAL-010;../evidencias/EV-IT01-ATENCION-03_formulario_con_jornada.png, ../evidencias/EV-IT01-ATENCION-04_ficha_jornada_sin_datos.png;
 IT-01;CP-011;Pasa;;../evidencias/EV-IT01-OFFLINE-01_ficha_creada_sin_conexion.png, ../evidencias/EV-IT01-OFFLINE-02_lista_sin_conexion.png;
-IT-01;CP-012;Falla;OFF-HAL-016, OFF-HAL-017;../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png;Sin medio de prueba ni fecha de ingreso, los tres se crean.
+IT-01;CP-012;Falla;OFF-HAL-016, OFF-HAL-017;../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png, ../evidencias/EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png;Sin medio de prueba ni fecha de ingreso, los tres se crean. Con el arreglo propuesto para el medio de prueba, en una copia, sí se crea.
 IT-01;CP-013;Pasa;;../evidencias/EV-IT01-SAP-01_laboral_cerrada.png, ../evidencias/EV-IT01-SAP-02_comun_cerrada.png, ../evidencias/EV-IT01-SAP-03_extra_ley_cerrada.png;
 IT-01;CP-014;Pasa;;../evidencias/EV-IT01-PRESTACION-01_signos_vitales_cerrada.png;
 IT-01;CP-015;Falla;OFF-HAL-015;../evidencias/EV-IT01-HIPOBARIA-01_error_con_datos_validos.png;
@@ -29,14 +29,23 @@ IT-01;CP-027;Falla;OFF-HAL-031;../evidencias/EV-IT01-ADMIN-01_confirmar_eliminar
 IT-01;CP-028;Parcial;OFF-HAL-036;;Falta la regla esperada.
 IT-01;CP-029;Falla;OFF-HAL-035;../evidencias/EV-IT01-ROL-01_rol11_sin_menu.png;Con el rol 10 funciona.
 IT-01;CP-030;Falla;OFF-HAL-032;../evidencias/EV-IT01-TERRENO-01_ficha_variante.png, ../evidencias/EV-IT01-NUTRICIONAL-01_ficha_variante.png;Solo se crean en la copia de prueba.
-IT-01;CP-031;Falla;OFF-HAL-006, OFF-HAL-011;../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png;
-IT-01;CP-032;Falla;OFF-HAL-019;../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png;Servidor simulado.
-IT-01;CP-033;Falla;OFF-HAL-020;;Servidor simulado.
+IT-01;CP-031;Falla;OFF-HAL-006, OFF-HAL-011;../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;Con un servidor que guarda datos.
+IT-01;CP-032;Falla;OFF-HAL-019;../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;Servidor simulado.
+IT-01;CP-033;Falla;OFF-HAL-020;../evidencias/EV-IT01-SYNC-05_cola_detenida.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;Servidor simulado.
 IT-01;CP-034;Pasa;;;Servidor simulado.
 IT-01;CP-035;Falla;OFF-HAL-033;../evidencias/EV-IT01-ARCHIVO-02_diat_adjunta_envio_deshabilitado.png;
 IT-01;CP-036;Parcial;OFF-HAL-037;../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png;Falta conocer el formato real.
 IT-01;CP-037;No ejecutado;;;
 IT-01;CP-038;No ejecutado;;;
-IT-01;CP-039;Bloqueado;OFF-HAL-011;;Falta la dirección del servidor.
+IT-01;CP-039;Falla;OFF-HAL-011, OFF-HAL-043;../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;Se agregó la dirección en la copia y tampoco sube.
 IT-01;CP-040;No ejecutado;;;El equipo todavía no entrega el instalador.
 IT-01;CP-041;No ejecutado;;;Riesgos vistos en el código: requiere .NET 6, la ruta va sin comillas y el comando admite 8.191 caracteres.
+IT-01;CP-042;Falla;OFF-HAL-038;../evidencias/EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png, ../evidencias/EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;
+IT-01;CP-043;Falla;OFF-HAL-039;../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;
+IT-01;CP-044;Falla;OFF-HAL-040;;Revisado en los datos enviados y en el código.
+IT-01;CP-045;Falla;OFF-HAL-041;../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;
+IT-01;CP-046;Falla;OFF-HAL-042;../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;
+IT-01;CP-047;Falla;OFF-HAL-044;../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;
+IT-01;CP-048;Falla;OFF-HAL-045;;
+IT-01;CP-049;Pasa;;../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt;Todos los campos iguales y 11 de 11 signos vitales.
+IT-01;CP-050;Pasa;;../evidencias/EV-IT01-DESCARGA-03_segundo_equipo.png;

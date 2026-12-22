@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-039_sin_medico_no_sube
+Las atenciones sin médico asignado nunca suben
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · servidor local con base de datos y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+La subida exige que la atención tenga un médico (MedicalUser). Una creada por paramédico quedó sin subir, aunque su admisión sí subió. Probado en la copia con las subidas encendidas.
+
+Por qué importa
+Lo que atienden paramédicos sin derivar a un médico quedaría solo en el equipo, sin aviso.
+
+Quién corrige
+Sincronización
+
+Qué hacer
+Quitar MedicalUser de las condiciones de búsqueda en startUploadMedicalCares o incluir las que no tienen médico.
+
+Criterio de cierre
+Una atención de paramédico llega al servidor.
+
+Falta confirmar
+Comportamiento con el servidor real y en Windows.
+
+Datos comparados: EV-IT01-SYNC-04_comparacion_equipo_servidor.txt

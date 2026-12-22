@@ -6,10 +6,11 @@
  * Uso: node servidor.mjs   (requiere cert.pem y key.pem en esta carpeta; ver LEEME.md)
  */
 import https from 'node:https';
-import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, appendFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { abrirBase } from './base.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const PUERTO = Number(process.env.PUERTO ?? 8443);
@@ -55,7 +56,23 @@ const medicamentos = ['Paracetamol 500 mg (simulado)', 'Ibuprofeno 400 mg (simul
 /** Falla simulada: archivo «fallar» en esta carpeta → los POST de datos responden 500. */
 const fallar = () => existsSync(join(aqui, 'fallar'));
 
+/** Con BASE=<archivo> el servidor guarda lo que recibe en una base SQLite y lo devuelve al descargar (ver LEEME.md). */
+const base = process.env.BASE ? abrirBase(process.env.BASE, { pacientes, cuentas, nulos: process.env.NULOS !== '0', signos: process.env.SIGNOS === '1', listas: process.env.LISTAS === '1', signosVitales: cfg.signosVitales }) : null;
+/** Más fallas simuladas: «rechazar» contiene un texto → 422 a los envíos que lo incluyan; «perder» → guarda y corta sin responder (una vez). */
+const rechazar = () => existsSync(join(aqui, 'rechazar')) ? readFileSync(join(aqui, 'rechazar'), 'utf-8').trim() : '';
+
+const rutasBase = base ? [
+  ['GET', /\/Users\/ByPolyclinic/, (u) => base.pacientes(u.searchParams)],
+  ['GET', /\/MedicalCares\/ByEsachsCustomFilter2/, (u) => base.atenciones(u.searchParams)],
+  ['POST', /\/Users\/CreatePoliUserSync$/, (_u, c) => base.recibirPaciente(JSON.parse(c))],
+  ['POST', /\/GeneralAdmission\/ByGeneralAdmissionIds$/, (_u, c) => base.admisiones(JSON.parse(c))],
+  ['POST', /\/GeneralAdmission$/, (_u, c) => base.recibirAdmision(JSON.parse(c))],
+  ['POST', /\/MedicalCares\/Add\/Sync$/, (_u, c) => base.recibirAtencion(JSON.parse(c))],
+  ['POST', /\/Files$/, (_u, c) => base.recibirArchivo(JSON.parse(c))],
+] : [];
+
 const rutas = [
+  ...rutasBase,
   ['POST', /\/connect\/token$/, (_u, cuerpo) => {
     const cual = cuerpo.match(/refresco-(\w+)/)?.[1] ?? cuerpo.match(/(\w+)\.simulado@ejemplo\.com/)?.[1];
     const ok = cuentas[cual] && (cuerpo.includes(`refresco-${cual}`) || cuerpo.includes(CLAVE));
@@ -88,7 +105,19 @@ https.createServer({ cert: readFileSync(join(aqui, 'cert.pem')), key: readFileSy
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*, Authorization, Content-Type', 'Access-Control-Allow-Methods': '*' };
     if (q.method === 'OPTIONS') return r.writeHead(204, { ...cors, 'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE' }).end();
     const ruta = rutas.find(([m, re]) => m === q.method && re.test(url.pathname));
-    let res = ruta && q.method === 'POST' && !/connect/.test(url.pathname) && fallar() ? [500, { error: 'Falla simulada' }] : ruta ? ruta[2](url, cuerpo, quien(q)) : [404, { error: 'Ruta no simulada' }];
+    const envio = q.method === 'POST' && !/connect|ByGeneralAdmissionIds/.test(url.pathname);
+    let res;
+    try {
+      res = envio && fallar() ? [500, { error: 'Falla simulada' }]
+        : envio && rechazar() && cuerpo.includes(rechazar()) ? [422, { error: 'Registro rechazado (simulado)' }]
+          : ruta ? ruta[2](url, cuerpo, quien(q)) : [404, { error: 'Ruta no simulada' }];
+    } catch (e) { console.error(url.pathname, e.message); res = [500, { error: e.message }]; }
+    const perder = join(aqui, 'perder');
+    if (envio && existsSync(perder) && url.pathname.includes(readFileSync(perder, 'utf-8').trim())) {
+      unlinkSync(perder);
+      appendFileSync(registro, JSON.stringify({ hora: new Date().toISOString(), metodo: q.method, ruta: url.pathname, estado: 'guardado, respuesta perdida' }) + '\n');
+      return r.destroy();
+    }
     const [estado, json] = Array.isArray(res) && typeof res[0] === 'number' ? res : [200, res];
     // El cuerpo del login no se registra.
     appendFileSync(registro, JSON.stringify({ hora: new Date().toISOString(), metodo: q.method, ruta: url.pathname, estado, cuerpo: /connect/.test(url.pathname) ? undefined : cuerpo.slice(0, 20000) }) + '\n');

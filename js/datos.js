@@ -492,6 +492,114 @@ const DATOS = {
       "pasos": "1) Descargar cada informe con textos largos",
       "resultado_esperado": "Se generan",
       "id_anterior": ""
+    },
+    {
+      "id": "CP-042",
+      "titulo": "Conservar cambios locales al descargar",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Versión recibida; atención existente en el servidor",
+      "pasos": "1) Descargar 2) Completar 3) Reiniciar",
+      "resultado_esperado": "La atención conserva lo escrito",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-043",
+      "titulo": "Subir una atención creada por paramédico",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Copia con subidas encendidas",
+      "pasos": "1) Crear sin médico asignado 2) Esperar",
+      "resultado_esperado": "Llega al servidor",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-044",
+      "titulo": "Relación entre atención y admisión en el servidor",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Copia con subidas encendidas",
+      "pasos": "1) Subir 2) Revisar ambos envíos",
+      "resultado_esperado": "La atención identifica su admisión",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-045",
+      "titulo": "Respuesta perdida al subir",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Copia con subidas encendidas",
+      "pasos": "1) Guardar y cortar antes de responder 2) Reiniciar",
+      "resultado_esperado": "Queda una sola atención",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-046",
+      "titulo": "Descargar más de 10 atenciones",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Versión recibida; 14 atenciones en el servidor",
+      "pasos": "1) Ingresar 2) Esperar la descarga",
+      "resultado_esperado": "Llegan las 14",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-047",
+      "titulo": "Paciente registrado sin conexión que ya existe",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Copia con subidas encendidas",
+      "pasos": "1) Registrar sin conexión 2) Reabrir con conexión",
+      "resultado_esperado": "Queda una ficha por RUT",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-048",
+      "titulo": "Descargar atenciones con signos vitales",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Versión recibida; servidor que envía los signos",
+      "pasos": "1) Descargar 2) Reiniciar",
+      "resultado_esperado": "Ambas descargas funcionan",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-049",
+      "titulo": "Completar sin conexión y subir después",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Copia con subidas encendidas",
+      "pasos": "1) Crear y completar sin conexión 2) Reconectar 3) Comparar",
+      "resultado_esperado": "El servidor queda igual al equipo",
+      "id_anterior": ""
+    },
+    {
+      "id": "CP-050",
+      "titulo": "Ver en un segundo equipo una atención subida",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "tipo": "E",
+      "precondiciones": "Versión recibida; otro médico y base limpia",
+      "pasos": "1) Ingresar 2) Abrir la atención",
+      "resultado_esperado": "Se ve completa",
+      "id_anterior": ""
     }
   ],
   "hallazgos": [
@@ -613,7 +721,7 @@ const DATOS = {
       "severidad": "Crítica",
       "prioridad": "Alta",
       "estado": "Abierto",
-      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7. Comprobado también con un servidor local con base de datos: con un servidor que guarda datos, la versión recibida no subió nada.",
       "sistema": "MedFull Offline",
       "modulo": "Sincronización",
       "seccion_manual": "",
@@ -621,7 +729,7 @@ const DATOS = {
       "caracteristica_calidad": "Adecuación funcional",
       "detectado_en": "IT-01",
       "casos": "CP-031",
-      "evidencias": "../evidencias/EV-IT01-OFF-HAL-006_subidas_apagadas.txt, ../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png",
+      "evidencias": "../evidencias/EV-IT01-OFF-HAL-006_subidas_apagadas.txt, ../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "id_anterior": "",
       "verificacion": "Confirmado",
       "fundamento": "Lo registrado sin conexión se queda solo en el equipo y nunca llega al servidor.",
@@ -718,12 +826,12 @@ const DATOS = {
     {
       "id": "OFF-HAL-011",
       "titulo": "Falta la dirección del servidor de archivos en la configuración",
-      "descripcion": "La subida de archivos usa MAIN_VITE_FILE_URL, que no está en .env.development ni en .env.example. Visto solo en el código.",
+      "descripcion": "La subida de archivos usa MAIN_VITE_FILE_URL, que no está en .env.development ni en .env.example.",
       "tipo": "Defecto",
       "severidad": "Normal",
       "prioridad": "Media",
       "estado": "Abierto",
-      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7. Comprobado también con un servidor local con base de datos: además, agregar la dirección no basta para que suban los archivos (ver OFF-HAL-043).",
       "sistema": "MedFull Offline",
       "modulo": "Sincronización",
       "seccion_manual": "",
@@ -731,9 +839,9 @@ const DATOS = {
       "caracteristica_calidad": "Adecuación funcional",
       "detectado_en": "IT-01",
       "casos": "CP-031, CP-039",
-      "evidencias": "",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "id_anterior": "",
-      "verificacion": "Impacto por confirmar",
+      "verificacion": "Confirmado",
       "fundamento": "Aunque se enciendan las subidas, los archivos no saldrían.",
       "corrige_en": "Sincronización"
     },
@@ -833,15 +941,15 @@ const DATOS = {
       "severidad": "Crítica",
       "prioridad": "Alta",
       "estado": "Abierto",
-      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7. Comprobado también con un servidor local con base de datos: también hace fallar la descarga de admisiones cuando el servidor devuelve la lista de medios de prueba, aunque venga vacía. El arreglo propuesto se probó en una copia: el accidente se crea, sube y se descarga bien.",
       "sistema": "MedFull Offline",
       "modulo": "Evento laboral",
       "seccion_manual": "",
-      "accion_sugerida": "En src/database/adapter.ts, usar run() cuando la instrucción no devuelve filas. Cierre: Un accidente con medio de prueba se crea y conserva el dato.",
+      "accion_sugerida": "En queryRaw de src/database/adapter.ts, si la instrucción preparada no devuelve filas (stmt.reader es false), ejecutar stmt.run(args) y responder con un resultado vacío. Probado en una copia. Cierre: Un accidente con medio de prueba se crea y conserva el dato.",
       "caracteristica_calidad": "Adecuación funcional",
       "detectado_en": "IT-01",
       "casos": "CP-012",
-      "evidencias": "../evidencias/EV-IT01-OFF-HAL-016_medio_de_prueba.txt, ../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png",
+      "evidencias": "../evidencias/EV-IT01-OFF-HAL-016_medio_de_prueba.txt, ../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png, ../evidencias/EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png",
       "id_anterior": "",
       "verificacion": "Confirmado",
       "fundamento": "Obliga a omitir un dato de la denuncia, y el mensaje no dice cuál campo falla.",
@@ -899,7 +1007,7 @@ const DATOS = {
       "severidad": "Crítica",
       "prioridad": "Alta",
       "estado": "Abierto",
-      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7. Comprobado también con un servidor local con base de datos: comparado con la base del servidor, que quedó sin motivo, examen ni signos. Si se completa antes de subir, llega todo igual.",
       "sistema": "MedFull Offline",
       "modulo": "Sincronización",
       "seccion_manual": "",
@@ -907,10 +1015,10 @@ const DATOS = {
       "caracteristica_calidad": "Fiabilidad",
       "detectado_en": "IT-01",
       "casos": "CP-032",
-      "evidencias": "../evidencias/EV-IT01-OFF-HAL-019_cambios_no_suben.txt, ../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png",
+      "evidencias": "../evidencias/EV-IT01-OFF-HAL-019_cambios_no_suben.txt, ../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "id_anterior": "",
       "verificacion": "Impacto por confirmar",
-      "fundamento": "La información clínica quedaría solo en el equipo, aunque la app diga que sincronizó. Falta comprobarlo con el servidor real.",
+      "fundamento": "La información clínica queda solo en el equipo, aunque la app diga que sincronizó, y puede borrarse al reiniciar (OFF-HAL-038). Falta comprobarlo con el servidor real.",
       "corrige_en": "Sincronización"
     },
     {
@@ -921,7 +1029,7 @@ const DATOS = {
       "severidad": "Normal",
       "prioridad": "Alta",
       "estado": "Abierto",
-      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7. Comprobado también con un servidor local con base de datos: con un paciente rechazado, 4 de 4 envíos fueron del mismo y otro paciente correcto no subió hasta quitar el rechazo.",
       "sistema": "MedFull Offline",
       "modulo": "Sincronización",
       "seccion_manual": "",
@@ -929,7 +1037,7 @@ const DATOS = {
       "caracteristica_calidad": "Fiabilidad",
       "detectado_en": "IT-01",
       "casos": "CP-033",
-      "evidencias": "",
+      "evidencias": "../evidencias/EV-IT01-SYNC-05_cola_detenida.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "id_anterior": "",
       "verificacion": "Impacto por confirmar",
       "fundamento": "Un solo dato con problemas puede detener la subida de todos los demás.",
@@ -965,7 +1073,7 @@ const DATOS = {
       "severidad": "Normal",
       "prioridad": "Alta",
       "estado": "Abierto",
-      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7. Comprobado también con un servidor local con base de datos: la causa es la misma de OFF-HAL-043.",
       "sistema": "MedFull Offline",
       "modulo": "Documentos",
       "seccion_manual": "",
@@ -973,7 +1081,7 @@ const DATOS = {
       "caracteristica_calidad": "Fiabilidad",
       "detectado_en": "IT-01",
       "casos": "CP-022",
-      "evidencias": "",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "id_anterior": "",
       "verificacion": "Confirmado",
       "fundamento": "La persona cree que el documento quedó guardado.",
@@ -1308,6 +1416,182 @@ const DATOS = {
       "verificacion": "Impacto por confirmar",
       "fundamento": "Se identificaría mal al paciente. Depende del formato que envíe el servidor real.",
       "corrige_en": "Interfaz y Backend (API)"
+    },
+    {
+      "id": "OFF-HAL-038",
+      "titulo": "Al descargar, la app borra lo escrito en el equipo",
+      "descripcion": "La descarga reemplaza la atención local con la del servidor sin comparar cuál es más reciente. Una atención descargada y luego completada quedó vacía y en «En proceso» 12 segundos después de reiniciar. Ocurre en la versión recibida, sin cambios en la sincronización.",
+      "tipo": "Defecto",
+      "severidad": "Crítica",
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "En startDownloadMedicalCares, no reemplazar una atención con cambios locales sin subir; comparar fechas de modificación. Cierre: Una atención completada en el equipo sigue igual después de reiniciar.",
+      "caracteristica_calidad": "Fiabilidad",
+      "detectado_en": "IT-01",
+      "casos": "CP-042",
+      "evidencias": "../evidencias/EV-IT01-OFF-HAL-038_perdida_de_datos.txt, ../evidencias/EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png, ../evidencias/EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Confirmado",
+      "fundamento": "Se pierde información clínica sin aviso y no queda copia en ningún lado. Si el servidor omite los campos vacíos, el texto se conserva, pero el estado igual retrocede.",
+      "corrige_en": "Sincronización"
+    },
+    {
+      "id": "OFF-HAL-039",
+      "titulo": "Las atenciones sin médico asignado nunca suben",
+      "descripcion": "La subida exige que la atención tenga un médico (MedicalUser). Una creada por paramédico quedó sin subir, aunque su admisión sí subió. Probado en la copia con las subidas encendidas.",
+      "tipo": "Defecto",
+      "severidad": "Crítica",
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "Quitar MedicalUser de las condiciones de búsqueda en startUploadMedicalCares o incluir las que no tienen médico. Cierre: Una atención de paramédico llega al servidor.",
+      "caracteristica_calidad": "Adecuación funcional",
+      "detectado_en": "IT-01",
+      "casos": "CP-043",
+      "evidencias": "../evidencias/EV-IT01-OFF-HAL-039_sin_medico_no_sube.txt, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Confirmado",
+      "fundamento": "Lo que atienden paramédicos sin derivar a un médico quedaría solo en el equipo, sin aviso.",
+      "corrige_en": "Sincronización"
+    },
+    {
+      "id": "OFF-HAL-040",
+      "titulo": "La atención y su admisión suben sin referencia entre sí",
+      "descripcion": "El envío de la atención no incluye el identificador de la admisión, y el de la admisión tampoco el de la atención. Es igual en todas las ramas del código recibido. Probado en la copia con las subidas encendidas.",
+      "tipo": "Defecto",
+      "severidad": "Normal",
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "Enviar GeneralAdmissionId en MedicalCares/Add/Sync y confirmar que el servidor lo guarda. Cierre: En el servidor, la atención apunta a su admisión.",
+      "caracteristica_calidad": "Fiabilidad",
+      "detectado_en": "IT-01",
+      "casos": "CP-044",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Impacto por confirmar",
+      "fundamento": "El servidor no tendría cómo saber qué admisión corresponde a cada atención. Falta confirmar si el servidor real las une de otra forma.",
+      "corrige_en": "Sincronización y Backend (API)"
+    },
+    {
+      "id": "OFF-HAL-041",
+      "titulo": "Si se pierde la respuesta del servidor, la atención se duplica",
+      "descripcion": "El servidor guardó la atención y la conexión se cortó antes de responder. La app la envió de nuevo y quedaron dos. El envío no lleva un identificador propio para reconocerla. Probado en la copia con las subidas encendidas.",
+      "tipo": "Defecto",
+      "severidad": "Normal",
+      "prioridad": "Media",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "Enviar el Id local en cada registro y que el servidor lo use para no repetir. Cierre: Con la respuesta perdida, queda una sola atención.",
+      "caracteristica_calidad": "Fiabilidad",
+      "detectado_en": "IT-01",
+      "casos": "CP-045",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Impacto por confirmar",
+      "fundamento": "Los cortes son lo habitual en una app para trabajar sin conexión. Falta saber si el servidor real detecta repetidos.",
+      "corrige_en": "Sincronización y Backend (API)"
+    },
+    {
+      "id": "OFF-HAL-042",
+      "titulo": "La descarga de atenciones queda incompleta",
+      "descripcion": "Con 14 atenciones en el servidor, el equipo descargó 10. El número de páginas se calcula con Math.round, que redondea 1,4 a 1; los pacientes usan Math.ceil. Pasa en la versión recibida.",
+      "tipo": "Defecto",
+      "severidad": "Normal",
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "Usar Math.ceil en startDownloadMedicalCares; revisar lo mismo en las admisiones. Cierre: Con 14 atenciones en el servidor, el equipo muestra 14.",
+      "caracteristica_calidad": "Adecuación funcional",
+      "detectado_en": "IT-01",
+      "casos": "CP-046",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Confirmado",
+      "fundamento": "Faltan hasta cuatro atenciones en el equipo y nadie lo advierte.",
+      "corrige_en": "Sincronización"
+    },
+    {
+      "id": "OFF-HAL-043",
+      "titulo": "Los archivos adjuntos nunca llegan al servidor",
+      "descripcion": "Con la dirección configurada y la atención sincronizada, el archivo tampoco sube. Se guarda con el identificador del servidor y la subida lo busca con el del equipo: «No medicalcare found for file to sync». Probado en la copia con las subidas encendidas.",
+      "tipo": "Defecto",
+      "severidad": "Crítica",
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "Guardar el archivo con el Id local de la atención (store/medicalCare.ts). También resuelve OFF-HAL-022. Cierre: Un archivo adjunto aparece en el servidor.",
+      "caracteristica_calidad": "Adecuación funcional",
+      "detectado_en": "IT-01",
+      "casos": "CP-039",
+      "evidencias": "../evidencias/EV-IT01-OFF-HAL-043_archivos_no_suben.txt, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Confirmado",
+      "fundamento": "Los documentos firmados quedarían solo en el equipo. Agregar la dirección (OFF-HAL-011) no basta.",
+      "corrige_en": "Interfaz y Sincronización"
+    },
+    {
+      "id": "OFF-HAL-044",
+      "titulo": "Un paciente registrado sin conexión puede quedar repetido y detener la cola",
+      "descripcion": "El paciente ya existía en el servidor. Al reabrir la app quedaron dos fichas con el mismo RUT, y la subida falla con UNIQUE constraint failed: User.UserId. Probado en la copia con las subidas encendidas.",
+      "tipo": "Defecto",
+      "severidad": "Normal",
+      "prioridad": "Alta",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "Unir las fichas por documento al descargar y al recibir la respuesta. Cierre: Queda una ficha por RUT y la cola continúa.",
+      "caracteristica_calidad": "Fiabilidad",
+      "detectado_en": "IT-01",
+      "casos": "CP-047",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Impacto por confirmar",
+      "fundamento": "Se divide la información del paciente y no sube nada más. Depende de que el servidor real devuelva el paciente existente.",
+      "corrige_en": "Sincronización y Base de datos local"
+    },
+    {
+      "id": "OFF-HAL-045",
+      "titulo": "La descarga falla cuando una atención existente trae signos vitales",
+      "descripcion": "La primera descarga funciona. La siguiente falla (Unknown argument connectOrCreate) y no se actualiza ninguna atención del grupo.",
+      "tipo": "Defecto",
+      "severidad": "Normal",
+      "prioridad": "Media",
+      "estado": "Abierto",
+      "nota_estado": "Detectado en IT-01 (22/12/2026), commit dbea6d7.",
+      "sistema": "MedFull Offline",
+      "modulo": "Sincronización",
+      "seccion_manual": "",
+      "accion_sugerida": "En la actualización, reemplazar set por borrar y crear los signos, o por upsert. Cierre: Reiniciar dos veces con signos en el servidor no da error.",
+      "caracteristica_calidad": "Fiabilidad",
+      "detectado_en": "IT-01",
+      "casos": "CP-048",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "id_anterior": "",
+      "verificacion": "Impacto por confirmar",
+      "fundamento": "Los equipos dejarían de recibir novedades. Depende de que el servidor real envíe los signos en la descarga.",
+      "corrige_en": "Sincronización"
     }
   ],
   "ejecucion": [
@@ -1404,8 +1688,8 @@ const DATOS = {
       "caso": "CP-012",
       "resultado": "Falla",
       "hallazgos": "OFF-HAL-016, OFF-HAL-017",
-      "evidencias": "../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png",
-      "nota": "Sin medio de prueba ni fecha de ingreso, los tres se crean."
+      "evidencias": "../evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png, ../evidencias/EV-IT01-LABORAL-02_error_al_crear.png, ../evidencias/EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png",
+      "nota": "Sin medio de prueba ni fecha de ingreso, los tres se crean. Con el arreglo propuesto para el medio de prueba, en una copia, sí se crea."
     },
     {
       "iteracion": "IT-01",
@@ -1556,15 +1840,15 @@ const DATOS = {
       "caso": "CP-031",
       "resultado": "Falla",
       "hallazgos": "OFF-HAL-006, OFF-HAL-011",
-      "evidencias": "../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png",
-      "nota": ""
+      "evidencias": "../evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": "Con un servidor que guarda datos."
     },
     {
       "iteracion": "IT-01",
       "caso": "CP-032",
       "resultado": "Falla",
       "hallazgos": "OFF-HAL-019",
-      "evidencias": "../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png",
+      "evidencias": "../evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "nota": "Servidor simulado."
     },
     {
@@ -1572,7 +1856,7 @@ const DATOS = {
       "caso": "CP-033",
       "resultado": "Falla",
       "hallazgos": "OFF-HAL-020",
-      "evidencias": "",
+      "evidencias": "../evidencias/EV-IT01-SYNC-05_cola_detenida.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
       "nota": "Servidor simulado."
     },
     {
@@ -1618,10 +1902,10 @@ const DATOS = {
     {
       "iteracion": "IT-01",
       "caso": "CP-039",
-      "resultado": "Bloqueado",
-      "hallazgos": "OFF-HAL-011",
-      "evidencias": "",
-      "nota": "Falta la dirección del servidor."
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-011, OFF-HAL-043",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": "Se agregó la dirección en la copia y tampoco sube."
     },
     {
       "iteracion": "IT-01",
@@ -1638,6 +1922,78 @@ const DATOS = {
       "hallazgos": "",
       "evidencias": "",
       "nota": "Riesgos vistos en el código: requiere .NET 6, la ruta va sin comillas y el comando admite 8.191 caracteres."
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-042",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-038",
+      "evidencias": "../evidencias/EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png, ../evidencias/EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png, ../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": ""
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-043",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-039",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": ""
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-044",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-040",
+      "evidencias": "",
+      "nota": "Revisado en los datos enviados y en el código."
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-045",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-041",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": ""
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-046",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-042",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": ""
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-047",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-044",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": ""
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-048",
+      "resultado": "Falla",
+      "hallazgos": "OFF-HAL-045",
+      "evidencias": "",
+      "nota": ""
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-049",
+      "resultado": "Pasa",
+      "hallazgos": "",
+      "evidencias": "../evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+      "nota": "Todos los campos iguales y 11 de 11 signos vitales."
+    },
+    {
+      "iteracion": "IT-01",
+      "caso": "CP-050",
+      "resultado": "Pasa",
+      "hallazgos": "",
+      "evidencias": "../evidencias/EV-IT01-DESCARGA-03_segundo_equipo.png",
+      "nota": ""
     }
   ],
   "iteraciones": [
@@ -1646,12 +2002,12 @@ const DATOS = {
       "fecha": "2026-12-22",
       "sistema": "MedFull Offline",
       "version": "0.1.2 · commit dbea6d7",
-      "ambiente": "Copia de trabajo en Linux con servidor simulado",
+      "ambiente": "Copia de trabajo en Linux con servidor local simulado y base de datos SQLite",
       "cuenta": "Siete cuentas simuladas: médico (2), paramédico, enfermero, administrador y torre (2)",
-      "alcance": "Ingreso, pacientes, atenciones, SAP, SPA, prestaciones, signos vitales, documentos, reportes PDF, roles y sincronización.",
-      "modo": "Escrituras solo en la base local y en el simulador",
+      "alcance": "Ingreso, pacientes, atenciones, SAP, SPA, prestaciones, signos vitales, documentos, reportes PDF, roles, base local y sincronización (subida y descarga).",
+      "modo": "Escrituras solo en las bases locales de prueba",
       "informe_original": "03_TESTING/iteraciones/IT-01_2026-12-22_prueba_completa_simulada.md",
-      "resumen": "41 casos: 8 pasan, 3 con observaciones, 21 fallan, 2 parciales, 2 bloqueados y 5 sin ejecutar. 37 hallazgos: 1 bloqueante, 12 críticos, 21 normales y 3 menores. Solo en SAP se pudo cerrar una atención clínica. Falta probar Windows y los servidores reales."
+      "resumen": "50 casos: 10 pasan, 3 con observaciones, 29 fallan, 2 parciales, 1 bloqueado y 5 sin ejecutar. 45 hallazgos: 1 bloqueante, 15 críticos, 26 normales y 3 menores. Lo más grave: al descargar, la app puede borrar lo escrito en el equipo. Solo en SAP se pudo cerrar una atención clínica. Falta probar Windows y los servidores reales."
     }
   ],
   "controles": [],
@@ -1672,19 +2028,19 @@ const DATOS = {
   ],
   "it_stats": {
     "IT-01": {
-      "total": 41,
-      "pasa": 8,
+      "total": 50,
+      "pasa": 10,
       "obs": 3,
       "parcial": 2,
-      "falla": 21,
+      "falla": 29,
       "no_ejecutado": 5,
       "fuera_alcance": 0,
-      "bloqueado": 2
+      "bloqueado": 1
     }
   },
   "sev_count": {
-    "Normal": 21,
-    "Crítica": 12,
+    "Normal": 26,
+    "Crítica": 15,
     "Menor": 3,
     "Bloqueante": 1
   },
@@ -1692,7 +2048,7 @@ const DATOS = {
     "Compilación": 1,
     "Base local": 1,
     "Seguridad": 3,
-    "Sincronización": 4,
+    "Sincronización": 12,
     "Pacientes": 2,
     "Atenciones": 6,
     "Login": 1,
@@ -1725,12 +2081,12 @@ const DATOS = {
     "Documentos": 1,
     "Reportes PDF": 4,
     "Roles": 3,
-    "Sincronización": 5,
+    "Sincronización": 14,
     "Idioma": 1,
     "Windows": 2
   },
   "sys_c_count": {
-    "MedFull Offline": 41
+    "MedFull Offline": 50
   },
   "caso_evidencias": {
     "CP-001": [
@@ -1766,7 +2122,8 @@ const DATOS = {
     ],
     "CP-012": [
       "03_TESTING/evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png",
-      "03_TESTING/evidencias/EV-IT01-LABORAL-02_error_al_crear.png"
+      "03_TESTING/evidencias/EV-IT01-LABORAL-02_error_al_crear.png",
+      "03_TESTING/evidencias/EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png"
     ],
     "CP-013": [
       "03_TESTING/evidencias/EV-IT01-SAP-01_laboral_cerrada.png",
@@ -1821,16 +2178,48 @@ const DATOS = {
       "03_TESTING/evidencias/EV-IT01-NUTRICIONAL-01_ficha_variante.png"
     ],
     "CP-031": [
-      "03_TESTING/evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png"
+      "03_TESTING/evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ],
     "CP-032": [
-      "03_TESTING/evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png"
+      "03_TESTING/evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-033": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-05_cola_detenida.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ],
     "CP-035": [
       "03_TESTING/evidencias/EV-IT01-ARCHIVO-02_diat_adjunta_envio_deshabilitado.png"
     ],
     "CP-036": [
       "03_TESTING/evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png"
+    ],
+    "CP-039": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-042": [
+      "03_TESTING/evidencias/EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png",
+      "03_TESTING/evidencias/EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-043": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-045": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-046": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-047": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-049": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "CP-050": [
+      "03_TESTING/evidencias/EV-IT01-DESCARGA-03_segundo_equipo.png"
     ]
   },
   "hallazgo_evidencias": {
@@ -1845,7 +2234,8 @@ const DATOS = {
     ],
     "OFF-HAL-006": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-006_subidas_apagadas.txt",
-      "03_TESTING/evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png"
+      "03_TESTING/evidencias/EV-IT01-SYNC-01_atenciones_tras_reconectar.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ],
     "OFF-HAL-007": [
       "03_TESTING/evidencias/EV-IT01-OFFLINE-02_lista_sin_conexion.png",
@@ -1860,6 +2250,9 @@ const DATOS = {
     ],
     "OFF-HAL-010": [
       "03_TESTING/evidencias/EV-IT01-ATENCION-02_boton_rellena_paciente_al_azar.png"
+    ],
+    "OFF-HAL-011": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ],
     "OFF-HAL-012": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-012_cierre_sin_sap.txt",
@@ -1880,7 +2273,8 @@ const DATOS = {
     "OFF-HAL-016": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-016_medio_de_prueba.txt",
       "03_TESTING/evidencias/EV-IT01-LABORAL-01_medio_de_prueba_elegido.png",
-      "03_TESTING/evidencias/EV-IT01-LABORAL-02_error_al_crear.png"
+      "03_TESTING/evidencias/EV-IT01-LABORAL-02_error_al_crear.png",
+      "03_TESTING/evidencias/EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png"
     ],
     "OFF-HAL-017": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-017_fecha_ingreso.txt"
@@ -1891,11 +2285,19 @@ const DATOS = {
     ],
     "OFF-HAL-019": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-019_cambios_no_suben.txt",
-      "03_TESTING/evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png"
+      "03_TESTING/evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-020": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-05_cola_detenida.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ],
     "OFF-HAL-021": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-021_archivo_otro_paciente.txt",
       "03_TESTING/evidencias/EV-IT01-ARCHIVO-01_archivo_en_ficha_de_otro_paciente.png"
+    ],
+    "OFF-HAL-022": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ],
     "OFF-HAL-023": [
       "03_TESTING/evidencias/EV-IT01-OFF-HAL-023_torre_no_guarda.txt",
@@ -1941,14 +2343,43 @@ const DATOS = {
     ],
     "OFF-HAL-037": [
       "03_TESTING/evidencias/EV-IT01-SYNC-03_atencion_subida_variante.png"
+    ],
+    "OFF-HAL-038": [
+      "03_TESTING/evidencias/EV-IT01-OFF-HAL-038_perdida_de_datos.txt",
+      "03_TESTING/evidencias/EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png",
+      "03_TESTING/evidencias/EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-039": [
+      "03_TESTING/evidencias/EV-IT01-OFF-HAL-039_sin_medico_no_sube.txt",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-040": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-041": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-042": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-043": [
+      "03_TESTING/evidencias/EV-IT01-OFF-HAL-043_archivos_no_suben.txt",
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-044": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
+    ],
+    "OFF-HAL-045": [
+      "03_TESTING/evidencias/EV-IT01-SYNC-04_comparacion_equipo_servidor.txt"
     ]
   },
   "totales": {
-    "casos": 41,
-    "hallazgos": 37,
-    "ejecuciones": 41,
+    "casos": 50,
+    "hallazgos": 45,
+    "ejecuciones": 50,
     "iteraciones": 1,
-    "evidencias": 39
+    "evidencias": 44
   },
   "archivos_evidencia": [
     "EV-IT01-ADMIN-01_confirmar_eliminar.png",
@@ -1960,9 +2391,13 @@ const DATOS = {
     "EV-IT01-ATENCION-03_formulario_con_jornada.png",
     "EV-IT01-ATENCION-04_ficha_jornada_sin_datos.png",
     "EV-IT01-ATENCIONES-01_lista_vacia.png",
+    "EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png",
     "EV-IT01-CIERRE-01_medico_no_puede_descargar_documentos.png",
     "EV-IT01-CIERRE-02_admin_no_puede_descargar_documentos.png",
     "EV-IT01-CIERRE-03_estado6_forzado_no_cierra.png",
+    "EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png",
+    "EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png",
+    "EV-IT01-DESCARGA-03_segundo_equipo.png",
     "EV-IT01-HIPOBARIA-01_error_con_datos_validos.png",
     "EV-IT01-LABORAL-01_medio_de_prueba_elegido.png",
     "EV-IT01-LABORAL-02_error_al_crear.png",
@@ -1982,6 +2417,9 @@ const DATOS = {
     "EV-IT01-OFF-HAL-026_riac_laboral.txt",
     "EV-IT01-OFF-HAL-027_riac_signos.txt",
     "EV-IT01-OFF-HAL-030_textos_en_consola.txt",
+    "EV-IT01-OFF-HAL-038_perdida_de_datos.txt",
+    "EV-IT01-OFF-HAL-039_sin_medico_no_sube.txt",
+    "EV-IT01-OFF-HAL-043_archivos_no_suben.txt",
     "EV-IT01-OFFLINE-01_ficha_creada_sin_conexion.png",
     "EV-IT01-OFFLINE-02_lista_sin_conexion.png",
     "EV-IT01-PACIENTES-01_pacientes_sincronizados.png",
@@ -2004,6 +2442,8 @@ const DATOS = {
     "EV-IT01-SYNC-01_atenciones_tras_reconectar.png",
     "EV-IT01-SYNC-02_paciente_offline_no_aparece.png",
     "EV-IT01-SYNC-03_atencion_subida_variante.png",
+    "EV-IT01-SYNC-04_comparacion_equipo_servidor.txt",
+    "EV-IT01-SYNC-05_cola_detenida.png",
     "EV-IT01-TERRENO-01_ficha_variante.png",
     "EV-IT01-TORRE-01_modulo_completo.png",
     "EV-IT01-TORRE-02_vacio_al_reabrir.png"

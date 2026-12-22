@@ -24,7 +24,17 @@ Versión revisada: commit `dbea6d7` (IT-01, 22/12/2026). El detalle y las eviden
 
 ## OFF-HAL-016 — Un accidente con «Medio de Prueba» elegido no se crea
 - **Hoy:** En accidentes de trabajo y de trayecto muestra «Ocurrió un error». El adaptador de la base falla al insertar esa relación (raw method is only for statements that return data). Sin medio de prueba, sí se crea.
-- **Cambio:** En src/database/adapter.ts, usar run() cuando la instrucción no devuelve filas.
+- **Cambio** (probado en una copia): en `queryRaw` de `src/database/adapter.ts`:
+
+```ts
+const stmt = this.db.prepare(params.sql);
+if (!stmt.reader) {
+  stmt.run(normalizeGuids(argsToSqliteTypes(params.args)));
+  return resolve(ok({ columnNames: [], columnTypes: [], rows: [], lastInsertId: undefined }));
+}
+const query = stmt.raw();
+```
+
 - **Verificar:** Un accidente con medio de prueba se crea y conserva el dato.
 
 ## OFF-HAL-017 — Un evento laboral con «Fecha ingreso trabajo» no se crea
@@ -186,3 +196,43 @@ Versión revisada: commit `dbea6d7` (IT-01, 22/12/2026). El detalle y las eviden
 - **Hoy:** Con una toma ingresada, la base queda con tres: una con valores y dos vacías.
 - **Cambio:** Guardar solo las tomas con valores.
 - **Verificar:** La base guarda una sola toma.
+
+## OFF-HAL-038 — Al descargar, la app borra lo escrito en el equipo
+- **Hoy:** La descarga reemplaza la atención local con la del servidor sin comparar cuál es más reciente. Una atención descargada y luego completada quedó vacía y en «En proceso» 12 segundos después de reiniciar. Ocurre en la versión recibida, sin cambios en la sincronización.
+- **Cambio:** En startDownloadMedicalCares, no reemplazar una atención con cambios locales sin subir; comparar fechas de modificación.
+- **Verificar:** Una atención completada en el equipo sigue igual después de reiniciar.
+
+## OFF-HAL-039 — Las atenciones sin médico asignado nunca suben
+- **Hoy:** La subida exige que la atención tenga un médico (MedicalUser). Una creada por paramédico quedó sin subir, aunque su admisión sí subió. Probado en la copia con las subidas encendidas.
+- **Cambio:** Quitar MedicalUser de las condiciones de búsqueda en startUploadMedicalCares o incluir las que no tienen médico.
+- **Verificar:** Una atención de paramédico llega al servidor.
+
+## OFF-HAL-040 — La atención y su admisión suben sin referencia entre sí
+- **Hoy:** El envío de la atención no incluye el identificador de la admisión, y el de la admisión tampoco el de la atención. Es igual en todas las ramas del código recibido. Probado en la copia con las subidas encendidas.
+- **Cambio:** Enviar GeneralAdmissionId en MedicalCares/Add/Sync y confirmar que el servidor lo guarda.
+- **Verificar:** En el servidor, la atención apunta a su admisión.
+
+## OFF-HAL-041 — Si se pierde la respuesta del servidor, la atención se duplica
+- **Hoy:** El servidor guardó la atención y la conexión se cortó antes de responder. La app la envió de nuevo y quedaron dos. El envío no lleva un identificador propio para reconocerla. Probado en la copia con las subidas encendidas.
+- **Cambio:** Enviar el Id local en cada registro y que el servidor lo use para no repetir.
+- **Verificar:** Con la respuesta perdida, queda una sola atención.
+
+## OFF-HAL-042 — La descarga de atenciones queda incompleta
+- **Hoy:** Con 14 atenciones en el servidor, el equipo descargó 10. El número de páginas se calcula con Math.round, que redondea 1,4 a 1; los pacientes usan Math.ceil. Pasa en la versión recibida.
+- **Cambio:** Usar Math.ceil en startDownloadMedicalCares; revisar lo mismo en las admisiones.
+- **Verificar:** Con 14 atenciones en el servidor, el equipo muestra 14.
+
+## OFF-HAL-043 — Los archivos adjuntos nunca llegan al servidor
+- **Hoy:** Con la dirección configurada y la atención sincronizada, el archivo tampoco sube. Se guarda con el identificador del servidor y la subida lo busca con el del equipo: «No medicalcare found for file to sync». Probado en la copia con las subidas encendidas.
+- **Cambio:** Guardar el archivo con el Id local de la atención (store/medicalCare.ts). También resuelve OFF-HAL-022.
+- **Verificar:** Un archivo adjunto aparece en el servidor.
+
+## OFF-HAL-044 — Un paciente registrado sin conexión puede quedar repetido y detener la cola
+- **Hoy:** El paciente ya existía en el servidor. Al reabrir la app quedaron dos fichas con el mismo RUT, y la subida falla con UNIQUE constraint failed: User.UserId. Probado en la copia con las subidas encendidas.
+- **Cambio:** Unir las fichas por documento al descargar y al recibir la respuesta.
+- **Verificar:** Queda una ficha por RUT y la cola continúa.
+
+## OFF-HAL-045 — La descarga falla cuando una atención existente trae signos vitales
+- **Hoy:** La primera descarga funciona. La siguiente falla (Unknown argument connectOrCreate) y no se actualiza ninguna atención del grupo.
+- **Cambio:** En la actualización, reemplazar set por borrar y crear los signos, o por upsert.
+- **Verificar:** Reiniciar dos veces con signos en el servidor no da error.

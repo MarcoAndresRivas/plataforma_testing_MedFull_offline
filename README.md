@@ -7,7 +7,7 @@ Panel y registro del testing de **medfull-esachs-offline**, la app de escritorio
 ## Estado
 **Panel en línea:** https://marcoandresrivas.github.io/plataforma_testing_MedFull_offline/ (GitHub Pages; se actualiza al subir cambios a `main`).
 
-`IT-01` (22/12/2026): 41 casos: 8 pasan, 3 con observaciones, 21 fallan, 2 parciales, 2 bloqueados y 5 sin ejecutar. 37 hallazgos: 1 bloqueante, 12 críticos, 21 normales y 3 menores. Solo en SAP se pudo cerrar una atención clínica. Falta probar Windows y los servidores reales. Informe: `03_TESTING/iteraciones/IT-01_2026-12-22_prueba_completa_simulada.md`.
+`IT-01` (22/12/2026): 50 casos: 10 pasan, 3 con observaciones, 29 fallan, 2 parciales, 1 bloqueado y 5 sin ejecutar. 45 hallazgos: 1 bloqueante, 15 críticos, 26 normales y 3 menores. Lo más grave: al descargar, la app puede borrar lo escrito en el equipo. Solo en SAP se pudo cerrar una atención clínica. Falta probar Windows y los servidores reales. Informe: `03_TESTING/iteraciones/IT-01_2026-12-22_prueba_completa_simulada.md`.
 
 ## Identificadores
 | Qué | Formato |

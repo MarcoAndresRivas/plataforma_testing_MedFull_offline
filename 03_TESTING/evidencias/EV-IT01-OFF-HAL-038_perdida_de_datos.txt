@@ -1,0 +1,25 @@
+EV-IT01-OFF-HAL-038_perdida_de_datos
+Al descargar, la app borra lo escrito en el equipo
+Iteración: IT-01 (22/12/2026) · commit dbea6d7 · servidor local con base de datos y datos inventados
+
+Estado de verificación: CRÍTICA, CONFIRMADO
+
+Qué se observó
+La descarga reemplaza la atención local con la del servidor sin comparar cuál es más reciente. Una atención descargada y luego completada quedó vacía y en «En proceso» 12 segundos después de reiniciar. Ocurre en la versión recibida, sin cambios en la sincronización.
+
+Por qué importa
+Se pierde información clínica sin aviso y no queda copia en ningún lado. Si el servidor omite los campos vacíos, el texto se conserva, pero el estado igual retrocede.
+
+Quién corrige
+Sincronización
+
+Qué hacer
+En startDownloadMedicalCares, no reemplazar una atención con cambios locales sin subir; comparar fechas de modificación.
+
+Criterio de cierre
+Una atención completada en el equipo sigue igual después de reiniciar.
+
+Falta confirmar
+Comportamiento con el servidor real y en Windows.
+
+Datos comparados: EV-IT01-SYNC-04_comparacion_equipo_servidor.txt

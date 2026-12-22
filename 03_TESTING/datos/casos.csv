@@ -40,3 +40,12 @@ CP-038;Receta y medicamentos;MedFull Offline;Atenciones;;E;;1) Agregar un medica
 CP-039;Subir archivos al servidor;MedFull Offline;Sincronización;;E;;1) Adjuntar 2) Sincronizar;Llega al servidor;
 CP-040;Instalar y actualizar en Windows;MedFull Offline;Windows;;E;Instalador;1) Instalar 2) Actualizar;Funciona;
 CP-041;Generar los PDF en Windows;MedFull Offline;Windows;;E;Instalador;1) Descargar cada informe con textos largos;Se generan;
+CP-042;Conservar cambios locales al descargar;MedFull Offline;Sincronización;;E;"Versión recibida; atención existente en el servidor";1) Descargar 2) Completar 3) Reiniciar;La atención conserva lo escrito;
+CP-043;Subir una atención creada por paramédico;MedFull Offline;Sincronización;;E;Copia con subidas encendidas;1) Crear sin médico asignado 2) Esperar;Llega al servidor;
+CP-044;Relación entre atención y admisión en el servidor;MedFull Offline;Sincronización;;E;Copia con subidas encendidas;1) Subir 2) Revisar ambos envíos;La atención identifica su admisión;
+CP-045;Respuesta perdida al subir;MedFull Offline;Sincronización;;E;Copia con subidas encendidas;1) Guardar y cortar antes de responder 2) Reiniciar;Queda una sola atención;
+CP-046;Descargar más de 10 atenciones;MedFull Offline;Sincronización;;E;"Versión recibida; 14 atenciones en el servidor";1) Ingresar 2) Esperar la descarga;Llegan las 14;
+CP-047;Paciente registrado sin conexión que ya existe;MedFull Offline;Sincronización;;E;Copia con subidas encendidas;1) Registrar sin conexión 2) Reabrir con conexión;Queda una ficha por RUT;
+CP-048;Descargar atenciones con signos vitales;MedFull Offline;Sincronización;;E;"Versión recibida; servidor que envía los signos";1) Descargar 2) Reiniciar;Ambas descargas funcionan;
+CP-049;Completar sin conexión y subir después;MedFull Offline;Sincronización;;E;Copia con subidas encendidas;1) Crear y completar sin conexión 2) Reconectar 3) Comparar;El servidor queda igual al equipo;
+CP-050;Ver en un segundo equipo una atención subida;MedFull Offline;Sincronización;;E;"Versión recibida; otro médico y base limpia";1) Ingresar 2) Abrir la atención;Se ve completa;

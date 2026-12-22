@@ -1,17 +1,17 @@
 # Hallazgos abiertos para corregir
 
-Generado el 22/12/2026 desde `03_TESTING/datos` · última iteración **IT-01** (2026-12-22) sobre 0.1.2 · commit dbea6d7 · 37 hallazgos activos.
+Generado el 22/12/2026 desde `03_TESTING/datos` · última iteración **IT-01** (2026-12-22) sobre 0.1.2 · commit dbea6d7 · 45 hallazgos activos.
 
 Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están en `03_TESTING/evidencias/`; el detalle completo y el historial, en el panel (`index.html`, sección Hallazgos).
 
 | Quién corrige | Hallazgos | IDs |
 |---|---|---|
 | Proceso principal (Electron) | 3 | OFF-HAL-030, OFF-HAL-003, OFF-HAL-001 |
-| Base de datos local | 9 | OFF-HAL-015, OFF-HAL-016, OFF-HAL-023, OFF-HAL-027, OFF-HAL-005, OFF-HAL-022, OFF-HAL-028, OFF-HAL-002, OFF-HAL-007 |
-| Sincronización | 4 | OFF-HAL-006, OFF-HAL-019, OFF-HAL-020, OFF-HAL-011 |
-| Interfaz | 24 | OFF-HAL-014, OFF-HAL-012, OFF-HAL-015, OFF-HAL-017, OFF-HAL-018, OFF-HAL-021, OFF-HAL-023, OFF-HAL-004, OFF-HAL-010, OFF-HAL-013, OFF-HAL-022, OFF-HAL-024, OFF-HAL-025, OFF-HAL-001, OFF-HAL-007, OFF-HAL-009, OFF-HAL-031, OFF-HAL-032, OFF-HAL-035, OFF-HAL-036, OFF-HAL-037, OFF-HAL-033, OFF-HAL-008, OFF-HAL-034 |
+| Base de datos local | 10 | OFF-HAL-015, OFF-HAL-016, OFF-HAL-023, OFF-HAL-027, OFF-HAL-005, OFF-HAL-022, OFF-HAL-028, OFF-HAL-044, OFF-HAL-002, OFF-HAL-007 |
+| Sincronización | 12 | OFF-HAL-006, OFF-HAL-019, OFF-HAL-038, OFF-HAL-039, OFF-HAL-043, OFF-HAL-020, OFF-HAL-040, OFF-HAL-042, OFF-HAL-044, OFF-HAL-011, OFF-HAL-041, OFF-HAL-045 |
+| Interfaz | 25 | OFF-HAL-014, OFF-HAL-012, OFF-HAL-015, OFF-HAL-017, OFF-HAL-018, OFF-HAL-021, OFF-HAL-023, OFF-HAL-043, OFF-HAL-004, OFF-HAL-010, OFF-HAL-013, OFF-HAL-022, OFF-HAL-024, OFF-HAL-025, OFF-HAL-001, OFF-HAL-007, OFF-HAL-009, OFF-HAL-031, OFF-HAL-032, OFF-HAL-035, OFF-HAL-036, OFF-HAL-037, OFF-HAL-033, OFF-HAL-008, OFF-HAL-034 |
 | Reportes | 4 | OFF-HAL-026, OFF-HAL-027, OFF-HAL-028, OFF-HAL-029 |
-| Backend (API) | 2 | OFF-HAL-035, OFF-HAL-037 |
+| Backend (API) | 4 | OFF-HAL-040, OFF-HAL-035, OFF-HAL-037, OFF-HAL-041 |
 
 ## Proceso principal (Electron)
 
@@ -59,8 +59,8 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 
 - **Qué se observó:** En accidentes de trabajo y de trayecto muestra «Ocurrió un error». El adaptador de la base falla al insertar esa relación (raw method is only for statements that return data). Sin medio de prueba, sí se crea.
 - **Por qué importa:** Obliga a omitir un dato de la denuncia, y el mensaje no dice cuál campo falla.
-- **Qué hacer:** En src/database/adapter.ts, usar run() cuando la instrucción no devuelve filas. Cierre: Un accidente con medio de prueba se crea y conserva el dato.
-- **Evidencias recientes:** `EV-IT01-OFF-HAL-016_medio_de_prueba.txt`, `EV-IT01-LABORAL-01_medio_de_prueba_elegido.png`, `EV-IT01-LABORAL-02_error_al_crear.png`
+- **Qué hacer:** En queryRaw de src/database/adapter.ts, si la instrucción preparada no devuelve filas (stmt.reader es false), ejecutar stmt.run(args) y responder con un resultado vacío. Probado en una copia. Cierre: Un accidente con medio de prueba se crea y conserva el dato.
+- **Evidencias recientes:** `EV-IT01-LABORAL-01_medio_de_prueba_elegido.png`, `EV-IT01-LABORAL-02_error_al_crear.png`, `EV-IT01-BASE-01_medio_de_prueba_con_arreglo.png`
 
 ### OFF-HAL-023 · El módulo de Torre de Control dice «guardado», pero no guarda nada
 
@@ -96,6 +96,7 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Qué se observó:** Si la atención no se ha sincronizado, la base lo rechaza (MedicalCareId must not be null) y se pierde al reiniciar. Para llegar aquí se forzó el estado de la atención en la base local.
 - **Por qué importa:** La persona cree que el documento quedó guardado.
 - **Qué hacer:** Asociar el archivo al identificador local de la atención. Cierre: El archivo sigue en la ficha después de reiniciar sin conexión.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 ### OFF-HAL-028 · La DIAT y la DIEP salen con datos faltantes o incorrectos
 
@@ -105,6 +106,15 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Por qué importa:** Son denuncias formales y se entregarían con datos equivocados.
 - **Qué hacer:** Traer esas relaciones en la consulta, corregir la lectura del teléfono y dejar en blanco lo que no se conoce. Cierre: Los PDF muestran los mismos datos del formulario.
 - **Evidencias recientes:** `EV-IT01-PDF-03_diat_datos_faltantes.pdf`, `EV-IT01-PDF-03_diat_datos_faltantes.png`
+
+### OFF-HAL-044 · Un paciente registrado sin conexión puede quedar repetido y detener la cola
+
+**Normal** · prioridad Alta · Impacto por confirmar · módulo Sincronización · detectado en IT-01 · corrigen: Sincronización y Base de datos local
+
+- **Qué se observó:** El paciente ya existía en el servidor. Al reabrir la app quedaron dos fichas con el mismo RUT, y la subida falla con UNIQUE constraint failed: User.UserId. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Se divide la información del paciente y no sube nada más. Depende de que el servidor real devuelva el paciente existente.
+- **Qué hacer:** Unir las fichas por documento al descargar y al recibir la respuesta. Cierre: Queda una ficha por RUT y la cola continúa.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 ### OFF-HAL-002 · La app migra la base en cada inicio aunque esté al día
 
@@ -133,16 +143,43 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Qué se observó:** Pacientes, atenciones, admisiones y archivos no se suben: cada función startUpload empieza con return true. En 2 minutos con conexión no salió ninguna. El commit baa547f lo describe como temporal.
 - **Por qué importa:** Lo registrado sin conexión se queda solo en el equipo y nunca llega al servidor.
 - **Qué hacer:** Quitar el return true de las cuatro funciones después de resolver OFF-HAL-019 y OFF-HAL-020. Cierre: Al reconectar, lo creado sin conexión aparece en el servidor.
-- **Evidencias recientes:** `EV-IT01-OFF-HAL-006_subidas_apagadas.txt`, `EV-IT01-SYNC-01_atenciones_tras_reconectar.png`
+- **Evidencias recientes:** `EV-IT01-OFF-HAL-006_subidas_apagadas.txt`, `EV-IT01-SYNC-01_atenciones_tras_reconectar.png`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 ### OFF-HAL-019 · Lo que se completa después de la primera subida no llega al servidor
 
 **Crítica** · prioridad Alta · Impacto por confirmar · módulo Sincronización · detectado en IT-01
 
 - **Qué se observó:** La atención sube vacía a los segundos de crearla. Luego se completó y en 26 segundos no hubo otra subida: el servidor quedó «en proceso», sin motivo, examen ni signos. Probado en la copia con las subidas encendidas, contra un servidor simulado.
-- **Por qué importa:** La información clínica quedaría solo en el equipo, aunque la app diga que sincronizó. Falta comprobarlo con el servidor real.
+- **Por qué importa:** La información clínica queda solo en el equipo, aunque la app diga que sincronizó, y puede borrarse al reiniciar (OFF-HAL-038). Falta comprobarlo con el servidor real.
 - **Qué hacer:** Marcar los cambios locales como pendientes y volver a subirlos, o subir solo al cerrar. Cierre: El servidor recibe los mismos datos que muestra el equipo.
-- **Evidencias recientes:** `EV-IT01-OFF-HAL-019_cambios_no_suben.txt`, `EV-IT01-SYNC-03_atencion_subida_variante.png`
+- **Evidencias recientes:** `EV-IT01-OFF-HAL-019_cambios_no_suben.txt`, `EV-IT01-SYNC-03_atencion_subida_variante.png`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-038 · Al descargar, la app borra lo escrito en el equipo
+
+**Crítica** · prioridad Alta · Confirmado · módulo Sincronización · detectado en IT-01
+
+- **Qué se observó:** La descarga reemplaza la atención local con la del servidor sin comparar cuál es más reciente. Una atención descargada y luego completada quedó vacía y en «En proceso» 12 segundos después de reiniciar. Ocurre en la versión recibida, sin cambios en la sincronización.
+- **Por qué importa:** Se pierde información clínica sin aviso y no queda copia en ningún lado. Si el servidor omite los campos vacíos, el texto se conserva, pero el estado igual retrocede.
+- **Qué hacer:** En startDownloadMedicalCares, no reemplazar una atención con cambios locales sin subir; comparar fechas de modificación. Cierre: Una atención completada en el equipo sigue igual después de reiniciar.
+- **Evidencias recientes:** `EV-IT01-DESCARGA-01_completada_antes_de_reiniciar.png`, `EV-IT01-DESCARGA-02_vacia_despues_de_reiniciar.png`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-039 · Las atenciones sin médico asignado nunca suben
+
+**Crítica** · prioridad Alta · Confirmado · módulo Sincronización · detectado en IT-01
+
+- **Qué se observó:** La subida exige que la atención tenga un médico (MedicalUser). Una creada por paramédico quedó sin subir, aunque su admisión sí subió. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Lo que atienden paramédicos sin derivar a un médico quedaría solo en el equipo, sin aviso.
+- **Qué hacer:** Quitar MedicalUser de las condiciones de búsqueda en startUploadMedicalCares o incluir las que no tienen médico. Cierre: Una atención de paramédico llega al servidor.
+- **Evidencias recientes:** `EV-IT01-OFF-HAL-039_sin_medico_no_sube.txt`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-043 · Los archivos adjuntos nunca llegan al servidor
+
+**Crítica** · prioridad Alta · Confirmado · módulo Sincronización · detectado en IT-01 · corrigen: Interfaz y Sincronización
+
+- **Qué se observó:** Con la dirección configurada y la atención sincronizada, el archivo tampoco sube. Se guarda con el identificador del servidor y la subida lo busca con el del equipo: «No medicalcare found for file to sync». Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Los documentos firmados quedarían solo en el equipo. Agregar la dirección (OFF-HAL-011) no basta.
+- **Qué hacer:** Guardar el archivo con el Id local de la atención (store/medicalCare.ts). También resuelve OFF-HAL-022. Cierre: Un archivo adjunto aparece en el servidor.
+- **Evidencias recientes:** `EV-IT01-OFF-HAL-043_archivos_no_suben.txt`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 ### OFF-HAL-020 · Un registro rechazado por el servidor bloquea toda la cola
 
@@ -151,14 +188,61 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Qué se observó:** Con respuestas 500 se reintentó 4 de 4 veces el mismo paciente y no se intentó con los siguientes. Probado en la copia con las subidas encendidas, contra un servidor simulado.
 - **Por qué importa:** Un solo dato con problemas puede detener la subida de todos los demás.
 - **Qué hacer:** Contar los intentos y pasar al siguiente registro; avisar los que fallan. Cierre: Con un registro rechazado, los otros suben.
+- **Evidencias recientes:** `EV-IT01-SYNC-05_cola_detenida.png`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-040 · La atención y su admisión suben sin referencia entre sí
+
+**Normal** · prioridad Alta · Impacto por confirmar · módulo Sincronización · detectado en IT-01 · corrigen: Sincronización y Backend (API)
+
+- **Qué se observó:** El envío de la atención no incluye el identificador de la admisión, y el de la admisión tampoco el de la atención. Es igual en todas las ramas del código recibido. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** El servidor no tendría cómo saber qué admisión corresponde a cada atención. Falta confirmar si el servidor real las une de otra forma.
+- **Qué hacer:** Enviar GeneralAdmissionId en MedicalCares/Add/Sync y confirmar que el servidor lo guarda. Cierre: En el servidor, la atención apunta a su admisión.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-042 · La descarga de atenciones queda incompleta
+
+**Normal** · prioridad Alta · Confirmado · módulo Sincronización · detectado en IT-01
+
+- **Qué se observó:** Con 14 atenciones en el servidor, el equipo descargó 10. El número de páginas se calcula con Math.round, que redondea 1,4 a 1; los pacientes usan Math.ceil. Pasa en la versión recibida.
+- **Por qué importa:** Faltan hasta cuatro atenciones en el equipo y nadie lo advierte.
+- **Qué hacer:** Usar Math.ceil en startDownloadMedicalCares; revisar lo mismo en las admisiones. Cierre: Con 14 atenciones en el servidor, el equipo muestra 14.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-044 · Un paciente registrado sin conexión puede quedar repetido y detener la cola
+
+**Normal** · prioridad Alta · Impacto por confirmar · módulo Sincronización · detectado en IT-01 · corrigen: Sincronización y Base de datos local
+
+- **Qué se observó:** El paciente ya existía en el servidor. Al reabrir la app quedaron dos fichas con el mismo RUT, y la subida falla con UNIQUE constraint failed: User.UserId. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Se divide la información del paciente y no sube nada más. Depende de que el servidor real devuelva el paciente existente.
+- **Qué hacer:** Unir las fichas por documento al descargar y al recibir la respuesta. Cierre: Queda una ficha por RUT y la cola continúa.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 ### OFF-HAL-011 · Falta la dirección del servidor de archivos en la configuración
 
-**Normal** · prioridad Media · Impacto por confirmar · módulo Sincronización · detectado en IT-01
+**Normal** · prioridad Media · Confirmado · módulo Sincronización · detectado en IT-01
 
-- **Qué se observó:** La subida de archivos usa MAIN_VITE_FILE_URL, que no está en .env.development ni en .env.example. Visto solo en el código.
+- **Qué se observó:** La subida de archivos usa MAIN_VITE_FILE_URL, que no está en .env.development ni en .env.example.
 - **Por qué importa:** Aunque se enciendan las subidas, los archivos no saldrían.
 - **Qué hacer:** Agregar la variable a la configuración y documentarla. Cierre: Un archivo adjunto llega al servidor de prueba.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-041 · Si se pierde la respuesta del servidor, la atención se duplica
+
+**Normal** · prioridad Media · Impacto por confirmar · módulo Sincronización · detectado en IT-01 · corrigen: Sincronización y Backend (API)
+
+- **Qué se observó:** El servidor guardó la atención y la conexión se cortó antes de responder. La app la envió de nuevo y quedaron dos. El envío no lleva un identificador propio para reconocerla. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Los cortes son lo habitual en una app para trabajar sin conexión. Falta saber si el servidor real detecta repetidos.
+- **Qué hacer:** Enviar el Id local en cada registro y que el servidor lo use para no repetir. Cierre: Con la respuesta perdida, queda una sola atención.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
+### OFF-HAL-045 · La descarga falla cuando una atención existente trae signos vitales
+
+**Normal** · prioridad Media · Impacto por confirmar · módulo Sincronización · detectado en IT-01
+
+- **Qué se observó:** La primera descarga funciona. La siguiente falla (Unknown argument connectOrCreate) y no se actualiza ninguna atención del grupo.
+- **Por qué importa:** Los equipos dejarían de recibir novedades. Depende de que el servidor real envíe los signos en la descarga.
+- **Qué hacer:** En la actualización, reemplazar set por borrar y crear los signos, o por upsert. Cierre: Reiniciar dos veces con signos en el servidor no da error.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 
 ## Interfaz
@@ -226,6 +310,15 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Qué hacer:** Incluir los campos del módulo en el guardado y avisar solo si se guardó. Cierre: Los datos siguen al reabrir la ficha.
 - **Evidencias recientes:** `EV-IT01-OFF-HAL-023_torre_no_guarda.txt`, `EV-IT01-TORRE-01_modulo_completo.png`, `EV-IT01-TORRE-02_vacio_al_reabrir.png`
 
+### OFF-HAL-043 · Los archivos adjuntos nunca llegan al servidor
+
+**Crítica** · prioridad Alta · Confirmado · módulo Sincronización · detectado en IT-01 · corrigen: Interfaz y Sincronización
+
+- **Qué se observó:** Con la dirección configurada y la atención sincronizada, el archivo tampoco sube. Se guarda con el identificador del servidor y la subida lo busca con el del equipo: «No medicalcare found for file to sync». Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Los documentos firmados quedarían solo en el equipo. Agregar la dirección (OFF-HAL-011) no basta.
+- **Qué hacer:** Guardar el archivo con el Id local de la atención (store/medicalCare.ts). También resuelve OFF-HAL-022. Cierre: Un archivo adjunto aparece en el servidor.
+- **Evidencias recientes:** `EV-IT01-OFF-HAL-043_archivos_no_suben.txt`, `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
 ### OFF-HAL-004 · El login viene con correo y contraseña precargados en el código
 
 **Normal** · prioridad Alta · Impacto por confirmar · módulo Seguridad · detectado en IT-01
@@ -260,6 +353,7 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Qué se observó:** Si la atención no se ha sincronizado, la base lo rechaza (MedicalCareId must not be null) y se pierde al reiniciar. Para llegar aquí se forzó el estado de la atención en la base local.
 - **Por qué importa:** La persona cree que el documento quedó guardado.
 - **Qué hacer:** Asociar el archivo al identificador local de la atención. Cierre: El archivo sigue en la ficha después de reiniciar sin conexión.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
 
 ### OFF-HAL-024 · «Profesional a cargo» y la teleconsulta se borran al guardar la atención
 
@@ -416,6 +510,15 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 
 ## Backend (API)
 
+### OFF-HAL-040 · La atención y su admisión suben sin referencia entre sí
+
+**Normal** · prioridad Alta · Impacto por confirmar · módulo Sincronización · detectado en IT-01 · corrigen: Sincronización y Backend (API)
+
+- **Qué se observó:** El envío de la atención no incluye el identificador de la admisión, y el de la admisión tampoco el de la atención. Es igual en todas las ramas del código recibido. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** El servidor no tendría cómo saber qué admisión corresponde a cada atención. Falta confirmar si el servidor real las une de otra forma.
+- **Qué hacer:** Enviar GeneralAdmissionId en MedicalCares/Add/Sync y confirmar que el servidor lo guarda. Cierre: En el servidor, la atención apunta a su admisión.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`
+
 ### OFF-HAL-035 · Con el rol 11 de Torre de Control la app queda sin menú ni cierre de sesión
 
 **Normal** · prioridad Media · Impacto por confirmar · módulo Roles · detectado en IT-01 · corrigen: Interfaz y Backend (API)
@@ -433,3 +536,12 @@ Un hallazgo que corrigen dos equipos aparece en los dos. Las evidencias están e
 - **Por qué importa:** Se identificaría mal al paciente. Depende del formato que envíe el servidor real.
 - **Qué hacer:** Confirmar el formato y tratar el dato como fecha sin hora. Cierre: La ficha muestra 01/01/1990.
 - **Evidencias recientes:** `EV-IT01-SYNC-03_atencion_subida_variante.png`
+
+### OFF-HAL-041 · Si se pierde la respuesta del servidor, la atención se duplica
+
+**Normal** · prioridad Media · Impacto por confirmar · módulo Sincronización · detectado en IT-01 · corrigen: Sincronización y Backend (API)
+
+- **Qué se observó:** El servidor guardó la atención y la conexión se cortó antes de responder. La app la envió de nuevo y quedaron dos. El envío no lleva un identificador propio para reconocerla. Probado en la copia con las subidas encendidas.
+- **Por qué importa:** Los cortes son lo habitual en una app para trabajar sin conexión. Falta saber si el servidor real detecta repetidos.
+- **Qué hacer:** Enviar el Id local en cada registro y que el servidor lo use para no repetir. Cierre: Con la respuesta perdida, queda una sola atención.
+- **Evidencias recientes:** `EV-IT01-SYNC-04_comparacion_equipo_servidor.txt`

@@ -4,15 +4,16 @@
 |---|---|
 | Fecha | 2026-12-22 (hora de Chile) |
 | Aplicación | MedFull Offline 0.1.2, commit `dbea6d7` |
-| Ambiente | Copia de trabajo en Linux, servidor simulado y datos inventados |
+| Ambiente | Copia de trabajo en Linux, servidor local simulado con base de datos y datos inventados |
 | Cuentas | Siete simuladas; no se usaron cuentas reales |
 
 ## 1. Resumen
-41 casos: 8 pasan, 3 con observaciones, 21 fallan, 2 parciales, 2 bloqueados y 5 sin ejecutar. 37 hallazgos: 1 bloqueante, 12 críticos, 21 normales y 3 menores. Solo en SAP se pudo cerrar una atención clínica. Falta probar Windows y los servidores reales.
+50 casos: 10 pasan, 3 con observaciones, 29 fallan, 2 parciales, 1 bloqueado y 5 sin ejecutar. 45 hallazgos: 1 bloqueante, 15 críticos, 26 normales y 3 menores. Lo más grave: al descargar, la app puede borrar lo escrito en el equipo. Solo en SAP se pudo cerrar una atención clínica. Falta probar Windows y los servidores reales.
 
 ## 2. Cómo se probó
 - **Copia recibida:** la app tal cual, salvo la revisión de conexión, que se acortó de 20 a 3 segundos y se hizo conmutable.
-- **Copia de prueba:** con las subidas encendidas y Terreno y Nutricional visibles. Se usó en OFF-HAL-019, OFF-HAL-020 y OFF-HAL-032.
+- **Copia de prueba:** con las subidas encendidas y Terreno y Nutricional visibles. Se usó en OFF-HAL-019, 020, 032, 039, 040, 041, 043 y 044. La pérdida de datos (038), la descarga incompleta (042) y la falla con signos vitales (045) se vieron en la copia recibida.
+- **Servidor con base de datos:** guarda lo que sube la app y lo devuelve al descargar. Permite comparar equipo y servidor, usar un segundo equipo y simular cortes o rechazos. No reproduce las reglas del servidor real: lo que depende de su respuesta queda como «Impacto por confirmar».
 - **Estado forzado:** para llegar a documentos e informes se cambió el estado de la atención en la base local, porque la app no lo permite (OFF-HAL-012).
 - Lo esperado se tomó del código y del plan del proyecto. Lo que no está definido ahí queda «Por confirmar».
 
@@ -21,6 +22,9 @@
 2. OFF-HAL-035: ¿qué número de rol envía el servidor para Torre de Control, 10 u 11?
 3. OFF-HAL-036: ¿qué debe poder hacer Enfermería sin conexión?
 4. OFF-HAL-037: ¿en qué formato envía el servidor la fecha de nacimiento?
+5. OFF-HAL-038 y 045: al descargar, ¿el servidor envía los campos vacíos en null o los omite? ¿Incluye los signos vitales?
+6. OFF-HAL-040: ¿cómo une la atención con su admisión?
+7. OFF-HAL-041 y 044: ¿qué responde si llega una atención repetida o un paciente que ya existe?
 
 ## 4. Hallazgos
 | ID | Hallazgo | Severidad | Estado |
@@ -62,6 +66,14 @@
 | OFF-HAL-035 | Con el rol 11 de Torre de Control la app queda sin menú ni cierre de sesión | Normal | Por confirmar |
 | OFF-HAL-036 | Enfermería puede crear la atención, pero no completarla | Normal | Por confirmar |
 | OFF-HAL-037 | La fecha de nacimiento puede mostrarse un día antes | Normal | Por confirmar |
+| OFF-HAL-038 | Al descargar, la app borra lo escrito en el equipo | Crítica | Abierto |
+| OFF-HAL-039 | Las atenciones sin médico asignado nunca suben | Crítica | Abierto |
+| OFF-HAL-040 | La atención y su admisión suben sin referencia entre sí | Normal | Abierto |
+| OFF-HAL-041 | Si se pierde la respuesta del servidor, la atención se duplica | Normal | Abierto |
+| OFF-HAL-042 | La descarga de atenciones queda incompleta | Normal | Abierto |
+| OFF-HAL-043 | Los archivos adjuntos nunca llegan al servidor | Crítica | Abierto |
+| OFF-HAL-044 | Un paciente registrado sin conexión puede quedar repetido y detener la cola | Normal | Abierto |
+| OFF-HAL-045 | La descarga falla cuando una atención existente trae signos vitales | Normal | Abierto |
 
 ## 5. Casos
 | ID | Caso | Resultado | Hallazgos |
@@ -104,17 +116,34 @@
 | CP-036 | Fecha de nacimiento | Parcial | OFF-HAL-037 |
 | CP-037 | Cambiar el paciente de una atención en terreno | No ejecutado | — |
 | CP-038 | Receta y medicamentos | No ejecutado | — |
-| CP-039 | Subir archivos al servidor | Bloqueado | OFF-HAL-011 |
+| CP-039 | Subir archivos al servidor | Falla | OFF-HAL-011, OFF-HAL-043 |
 | CP-040 | Instalar y actualizar en Windows | No ejecutado | — |
 | CP-041 | Generar los PDF en Windows | No ejecutado | — |
+| CP-042 | Conservar cambios locales al descargar | Falla | OFF-HAL-038 |
+| CP-043 | Subir una atención creada por paramédico | Falla | OFF-HAL-039 |
+| CP-044 | Relación entre atención y admisión en el servidor | Falla | OFF-HAL-040 |
+| CP-045 | Respuesta perdida al subir | Falla | OFF-HAL-041 |
+| CP-046 | Descargar más de 10 atenciones | Falla | OFF-HAL-042 |
+| CP-047 | Paciente registrado sin conexión que ya existe | Falla | OFF-HAL-044 |
+| CP-048 | Descargar atenciones con signos vitales | Falla | OFF-HAL-045 |
+| CP-049 | Completar sin conexión y subir después | Pasa | — |
+| CP-050 | Ver en un segundo equipo una atención subida | Pasa | — |
 
 ## 6. Descartado: era del ambiente de prueba
 - Fechas corridas en los PDF: el equipo de prueba estaba en hora UTC.
 - «Testigos y antecedentes» no se genera en Linux por el formato de las rutas; emulando las de Windows, sí.
 - Error de identificador al subir admisiones: el simulador respondía números.
 - Pacientes inventados que se intentan subir: solo se crean en ambiente `development`.
+- Identificadores de signos vitales distintos: se había usado el catálogo de producción en una prueba con el de desarrollo.
+- Cierre de la app ante errores de sincronización: solo ocurre en modo de desarrollo; instalada, reintenta.
 
-## 7. Pendiente
+## 7. Orden sugerido para corregir la sincronización
+1. OFF-HAL-038, porque ya puede borrar datos en la versión recibida.
+2. OFF-HAL-019, 039, 040 y 043, para que suba todo.
+3. OFF-HAL-020, 041 y 044, para que un error no detenga ni duplique.
+4. Recién entonces, encender las subidas (OFF-HAL-006).
+
+## 8. Pendiente
 - Windows: instalador, actualización y PDF.
 - Servidores reales, con un ambiente y una cuenta de prueba.
 - Los casos bloqueados y sin ejecutar de la sección 5.
